@@ -53,16 +53,21 @@ func main() {
 	catalogCache := redispkg.NewCatalogCache(redisClient)
 	publisher := events.NewStreamPublisher(redisClient)
 	catalogSvc := service.NewCatalogService(catalogRepo, catalogCache, publisher, logger)
+	orderRepo := repository.NewOrderRepository(pool)
+	idemStore := redispkg.NewIdempotencyStore(redisClient)
+	orderSvc := service.NewOrderService(orderRepo, catalogCache, publisher, logger)
 
 	router := handler.NewRouter(handler.RouterDeps{
-		Logger:         logger,
-		Pool:           pool,
-		Redis:          redisClient,
-		AuthService:    authSvc,
-		CatalogService: catalogSvc,
-		CORSOrigins:    cfg.CORSOrigins,
-		RateLimitRPM:   cfg.RateLimitRPM,
-		RateScope:      "api",
+		Logger:           logger,
+		Pool:             pool,
+		Redis:            redisClient,
+		AuthService:      authSvc,
+		CatalogService:   catalogSvc,
+		OrderService:     orderSvc,
+		IdempotencyStore: idemStore,
+		CORSOrigins:      cfg.CORSOrigins,
+		RateLimitRPM:     cfg.RateLimitRPM,
+		RateScope:        "api",
 	})
 
 	srv := &http.Server{

@@ -57,8 +57,11 @@ func setupTestEnv(t *testing.T, rateLimitRPM int) (*pgxpool.Pool, *goredis.Clien
 	catalogRepo := repository.NewCatalogRepository(pool)
 	catalogCache := redispkg.NewCatalogCache(redisClient)
 	publisher := events.NewStreamPublisher(redisClient)
-	catalogSvc := service.NewCatalogService(catalogRepo, catalogCache, publisher, slog.New(slog.NewJSONHandler(io.Discard, nil)))
-	logger := slog.New(slog.NewJSONHandler(io.Discard, nil))
+	discardLogger := slog.New(slog.NewJSONHandler(io.Discard, nil))
+	catalogSvc := service.NewCatalogService(catalogRepo, catalogCache, publisher, discardLogger)
+	orderRepo := repository.NewOrderRepository(pool)
+	idemStore := redispkg.NewIdempotencyStore(redisClient)
+	orderSvc := service.NewOrderService(orderRepo, catalogCache, publisher, discardLogger)
 	scope := "test-" + uuid.NewString()
 
 	t.Cleanup(func() {
@@ -69,14 +72,16 @@ func setupTestEnv(t *testing.T, rateLimitRPM int) (*pgxpool.Pool, *goredis.Clien
 	})
 
 	router := handler.NewRouter(handler.RouterDeps{
-		Logger:         logger,
-		Pool:           pool,
-		Redis:          redisClient,
-		AuthService:    authSvc,
-		CatalogService: catalogSvc,
-		CORSOrigins:    []string{"*"},
-		RateLimitRPM:   rateLimitRPM,
-		RateScope:      scope,
+		Logger:           discardLogger,
+		Pool:             pool,
+		Redis:            redisClient,
+		AuthService:      authSvc,
+		CatalogService:   catalogSvc,
+		OrderService:     orderSvc,
+		IdempotencyStore: idemStore,
+		CORSOrigins:      []string{"*"},
+		RateLimitRPM:     rateLimitRPM,
+		RateScope:        scope,
 	})
 
 	return pool, redisClient, authSvc, router

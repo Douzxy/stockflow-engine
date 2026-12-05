@@ -4,7 +4,7 @@
 - **Service / Area:** `services/order-inventory-api`
 - **Priority:** P0 (Core Showcase Feature)
 - **Dependencies:** TICKET-003
-- **Status:** TODO
+- **Status:** DONE
 
 ---
 
@@ -48,11 +48,11 @@ Implement the core high-concurrency transactional workflows:
 ---
 
 ## Acceptance Criteria
-- [ ] `POST /api/v1/orders` enforces `Idempotency-Key` (`201`, replay, `409`, `422`).
-- [ ] Multi-item order rolls back atomically if any line item lacks stock.
-- [ ] `POST /api/v1/transfers` transfers stock between warehouses with balanced `transfer_out` / `transfer_in` entries in `stock_mutations`.
-- [ ] 50-goroutine overselling test passes with **exact 5 successes, 45 rejections, final stock 0**.
-- [ ] Opposing concurrent transfer test completes with **0 deadlocks** and invariant total stock.
+- [x] `POST /api/v1/orders` enforces `Idempotency-Key` (`201`, replay, `409`, `422`).
+- [x] Multi-item order rolls back atomically if any line item lacks stock.
+- [x] `POST /api/v1/transfers` transfers stock between warehouses with balanced `transfer_out` / `transfer_in` entries in `stock_mutations`.
+- [x] 50-goroutine overselling test passes with **exact 5 successes, 45 rejections, final stock 0**.
+- [x] Opposing concurrent transfer test completes with **0 deadlocks** and invariant total stock.
 
 ---
 

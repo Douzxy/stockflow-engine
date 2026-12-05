@@ -55,7 +55,7 @@ Read in this order before modifying code:
 | [TICKET-001](./docs/tickets/TICKET-001-infra-and-schema.md) | Infrastructure, Docker Compose, DB Schema & Seed | Infra / Shared | DONE |
 | [TICKET-002](./docs/tickets/TICKET-002-go-auth-and-middleware.md) | Go Service Skeleton, JWT Auth, RBAC & Middleware | `order-inventory-api` | DONE |
 | [TICKET-003](./docs/tickets/TICKET-003-go-catalog-and-redis-cache.md) | Warehouses, Products, Stocks & Redis Cache Layer | `order-inventory-api` | DONE |
-| [TICKET-004](./docs/tickets/TICKET-004-go-orders-concurrency-and-transfer.md) | High-Concurrency Orders, Idempotency & Stock Transfers | `order-inventory-api` | TODO |
+| [TICKET-004](./docs/tickets/TICKET-004-go-orders-concurrency-and-transfer.md) | High-Concurrency Orders, Idempotency & Stock Transfers | `order-inventory-api` | DONE |
 | [TICKET-005](./docs/tickets/TICKET-005-py-fastapi-and-stream-worker.md) | FastAPI Skeleton & Upstash-Safe Redis Streams Worker | `analytics-service` | TODO |
 | [TICKET-006](./docs/tickets/TICKET-006-py-forecasting-anomaly-and-reports.md) | Demand Forecasting, Anomaly Detection & CSV/PDF Reports | `analytics-service` | TODO |
 | [TICKET-007](./docs/tickets/TICKET-007-openapi-k6-and-ci.md) | OpenAPI Docs, k6 Load Test & GitHub Actions CI | Shared / QA | TODO |
