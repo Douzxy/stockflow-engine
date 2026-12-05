@@ -27,7 +27,7 @@ flowchart LR
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | [TICKET-001](./TICKET-001-infra-and-schema.md) | Infrastructure, Docker Compose, DB Schema & Demo Seed | Infra / Shared | P0 | None | DONE |
 | [TICKET-002](./TICKET-002-go-auth-and-middleware.md) | Go Service Skeleton, JWT Auth, RBAC & Rate Limit | `order-inventory-api` | P0 | TICKET-001 | DONE |
-| [TICKET-003](./TICKET-003-go-catalog-and-redis-cache.md) | Warehouses, Products, Stocks & Redis Cache Layer | `order-inventory-api` | P0 | TICKET-002 | TODO |
+| [TICKET-003](./TICKET-003-go-catalog-and-redis-cache.md) | Warehouses, Products, Stocks & Redis Cache Layer | `order-inventory-api` | P0 | TICKET-002 | DONE |
 | [TICKET-004](./TICKET-004-go-orders-concurrency-and-transfer.md) | Concurrency-Safe Order Checkout, Idempotency & Transfers | `order-inventory-api` | P0 | TICKET-003 | TODO |
 | [TICKET-005](./TICKET-005-py-fastapi-and-stream-worker.md) | FastAPI Skeleton & Upstash-Safe Redis Streams Worker | `analytics-service` | P0 | TICKET-001, TICKET-004 | TODO |
 | [TICKET-006](./TICKET-006-py-forecasting-anomaly-and-reports.md) | Demand Forecasting, Anomaly Detection & CSV/PDF Reports | `analytics-service` | P1 | TICKET-005 | TODO |

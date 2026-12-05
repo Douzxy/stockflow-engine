@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/douzxy/stockflow-engine/services/order-inventory-api/internal/middleware"
+	"github.com/douzxy/stockflow-engine/services/order-inventory-api/internal/model"
 	"github.com/douzxy/stockflow-engine/services/order-inventory-api/internal/service"
 	"github.com/go-chi/chi/v5"
 	chimw "github.com/go-chi/chi/v5/middleware"
@@ -15,13 +16,14 @@ import (
 
 // RouterDeps bundles all dependencies needed by HTTP handlers and middleware.
 type RouterDeps struct {
-	Logger       *slog.Logger
-	Pool         *pgxpool.Pool
-	Redis        *goredis.Client
-	AuthService  *service.AuthService
-	CORSOrigins  []string
-	RateLimitRPM int
-	RateScope    string
+	Logger         *slog.Logger
+	Pool           *pgxpool.Pool
+	Redis          *goredis.Client
+	AuthService    *service.AuthService
+	CatalogService *service.CatalogService
+	CORSOrigins    []string
+	RateLimitRPM   int
+	RateScope      string
 }
 
 // NewRouter constructs the Chi router with middleware and API v1 routes.
@@ -48,6 +50,7 @@ func NewRouter(deps RouterDeps) http.Handler {
 
 	healthHandler := NewHealthHandler(deps.Pool, deps.Redis)
 	authHandler := NewAuthHandler(deps.AuthService)
+	catalogHandler := NewCatalogHandler(deps.CatalogService)
 
 	r.Get("/healthz", healthHandler.Healthz)
 	r.Get("/readyz", healthHandler.Readyz)
@@ -61,6 +64,20 @@ func NewRouter(deps RouterDeps) http.Handler {
 		api.Group(func(protected chi.Router) {
 			protected.Use(middleware.AuthRequired(deps.AuthService))
 			protected.Get("/auth/me", authHandler.Me)
+
+			if deps.CatalogService != nil {
+				protected.Get("/warehouses", catalogHandler.ListWarehouses)
+				protected.Get("/products", catalogHandler.ListProducts)
+				protected.Get("/products/{id}", catalogHandler.GetProduct)
+
+				protected.Group(func(admin chi.Router) {
+					admin.Use(middleware.RequireRole(model.RoleAdmin))
+					admin.Post("/warehouses", catalogHandler.CreateWarehouse)
+					admin.Post("/products", catalogHandler.CreateProduct)
+					admin.Patch("/products/{id}", catalogHandler.UpdateProduct)
+					admin.Post("/stocks/adjust", catalogHandler.AdjustStock)
+				})
+			}
 		})
 	})
 

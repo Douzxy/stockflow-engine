@@ -4,7 +4,7 @@
 - **Service / Area:** `services/order-inventory-api`
 - **Priority:** P0
 - **Dependencies:** TICKET-002
-- **Status:** TODO
+- **Status:** DONE
 
 ---
 
@@ -44,10 +44,10 @@ Implement multi-warehouse master data management (`warehouses`, `products`, `war
 ---
 
 ## Acceptance Criteria
-- [ ] All warehouse, product, and stock adjustment endpoints strictly match [docs/API_CONTRACT.md](../API_CONTRACT.md).
-- [ ] Second identical `GET /api/v1/products` returns `X-Cache: HIT`; subsequent `PATCH` or stock adjustment returns `X-Cache: MISS` on next read.
-- [ ] `POST /api/v1/stocks/adjust` writes an immutable `stock_mutations` ledger row and publishes valid `stock.mutated` JSON to `sf:events:stock`.
-- [ ] Integration tests verify cache hit/miss, invalidation, negative stock guard, and RBAC.
+- [x] All warehouse, product, and stock adjustment endpoints strictly match [docs/API_CONTRACT.md](../API_CONTRACT.md).
+- [x] Second identical `GET /api/v1/products` returns `X-Cache: HIT`; subsequent `PATCH` or stock adjustment returns `X-Cache: MISS` on next read.
+- [x] `POST /api/v1/stocks/adjust` writes an immutable `stock_mutations` ledger row and publishes valid `stock.mutated` JSON to `sf:events:stock`.
+- [x] Integration tests verify cache hit/miss, invalidation, negative stock guard, and RBAC.
 
 ---
 

@@ -12,6 +12,7 @@ import (
 
 	"github.com/douzxy/stockflow-engine/services/order-inventory-api/internal/config"
 	"github.com/douzxy/stockflow-engine/services/order-inventory-api/internal/database"
+	"github.com/douzxy/stockflow-engine/services/order-inventory-api/internal/events"
 	"github.com/douzxy/stockflow-engine/services/order-inventory-api/internal/handler"
 	redispkg "github.com/douzxy/stockflow-engine/services/order-inventory-api/internal/redis"
 	"github.com/douzxy/stockflow-engine/services/order-inventory-api/internal/repository"
@@ -48,15 +49,20 @@ func main() {
 
 	userRepo := repository.NewUserRepository(pool)
 	authSvc := service.NewAuthService(userRepo, cfg.JWTSecret, cfg.JWTTTLHours)
+	catalogRepo := repository.NewCatalogRepository(pool)
+	catalogCache := redispkg.NewCatalogCache(redisClient)
+	publisher := events.NewStreamPublisher(redisClient)
+	catalogSvc := service.NewCatalogService(catalogRepo, catalogCache, publisher, logger)
 
 	router := handler.NewRouter(handler.RouterDeps{
-		Logger:       logger,
-		Pool:         pool,
-		Redis:        redisClient,
-		AuthService:  authSvc,
-		CORSOrigins:  cfg.CORSOrigins,
-		RateLimitRPM: cfg.RateLimitRPM,
-		RateScope:    "api",
+		Logger:         logger,
+		Pool:           pool,
+		Redis:          redisClient,
+		AuthService:    authSvc,
+		CatalogService: catalogSvc,
+		CORSOrigins:    cfg.CORSOrigins,
+		RateLimitRPM:   cfg.RateLimitRPM,
+		RateScope:      "api",
 	})
 
 	srv := &http.Server{
