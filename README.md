@@ -57,7 +57,7 @@ Read in this order before modifying code:
 | [TICKET-003](./docs/tickets/TICKET-003-go-catalog-and-redis-cache.md) | Warehouses, Products, Stocks & Redis Cache Layer | `order-inventory-api` | DONE |
 | [TICKET-004](./docs/tickets/TICKET-004-go-orders-concurrency-and-transfer.md) | High-Concurrency Orders, Idempotency & Stock Transfers | `order-inventory-api` | DONE |
 | [TICKET-005](./docs/tickets/TICKET-005-py-fastapi-and-stream-worker.md) | FastAPI Skeleton & Upstash-Safe Redis Streams Worker | `analytics-service` | DONE |
-| [TICKET-006](./docs/tickets/TICKET-006-py-forecasting-anomaly-and-reports.md) | Demand Forecasting, Anomaly Detection & CSV/PDF Reports | `analytics-service` | TODO |
+| [TICKET-006](./docs/tickets/TICKET-006-py-forecasting-anomaly-and-reports.md) | Demand Forecasting, Anomaly Detection & CSV/PDF Reports | `analytics-service` | DONE |
 | [TICKET-007](./docs/tickets/TICKET-007-openapi-k6-and-ci.md) | OpenAPI Docs, k6 Load Test & GitHub Actions CI | Shared / QA | TODO |
 | [TICKET-008](./docs/tickets/TICKET-008-cloud-deploy-and-hardening.md) | Free-Tier Cloud Deploy Blueprint (Neon + Upstash + Render) | Infra / Cloud | TODO |
 

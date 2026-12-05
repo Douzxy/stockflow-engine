@@ -15,7 +15,7 @@ from analytics.envelope import (
     validation_exception_handler,
 )
 from analytics.redis_client import create_redis_client
-from analytics.routers import alerts, health
+from analytics.routers import alerts, analytics, health, reports
 from analytics.worker import run_stream_worker
 
 
@@ -80,6 +80,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(health.router)
     app.include_router(alerts.router)
+    app.include_router(analytics.router)
+    app.include_router(reports.router)
 
     return app
 

@@ -4,7 +4,7 @@
 - **Service / Area:** `services/analytics-service`
 - **Priority:** P1
 - **Dependencies:** TICKET-005
-- **Status:** TODO
+- **Status:** DONE
 
 ---
 
@@ -51,11 +51,11 @@ Deliver the analytical endpoints that justify Python FastAPI in the architecture
 ---
 
 ## Acceptance Criteria
-- [ ] Forecast calculations accurately handle zero-demand SKUs, active SKUs, and urgent SKUs (`critical` / `warning` / `healthy`).
-- [ ] Anomaly detector accurately flags seeded spike day with `mean`, `stddev`, and `z_score` while ignoring constant series (`stddev == 0`).
-- [ ] CSV report starts with expected columns and parses cleanly.
-- [ ] PDF report starts with valid `%PDF-` magic header and contains warehouse/SKU totals.
-- [ ] `ruff check .` and `pytest -v` pass with unit + endpoint tests covering edge cases.
+- [x] Forecast calculations accurately handle zero-demand SKUs, active SKUs, and urgent SKUs (`critical` / `warning` / `healthy`).
+- [x] Anomaly detector accurately flags seeded spike day with `mean`, `stddev`, and `z_score` while ignoring constant series (`stddev == 0`).
+- [x] CSV report starts with expected columns and parses cleanly.
+- [x] PDF report starts with valid `%PDF-` magic header and contains warehouse/SKU totals.
+- [x] `ruff check .` and `pytest -v` pass with unit + endpoint tests covering edge cases.
 
 ---
 

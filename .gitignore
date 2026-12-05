@@ -29,6 +29,7 @@ ENV/
 .mypy_cache/
 htmlcov/
 .coverage
+*.egg-info/
 
 # Docker & Runtime Artifacts
 *.log
