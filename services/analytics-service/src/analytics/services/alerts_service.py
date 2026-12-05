@@ -1,6 +1,11 @@
+import logging
+
+from psycopg.errors import ForeignKeyViolation
 from psycopg_pool import AsyncConnectionPool
 
 from analytics.schemas.alerts import StockEventPayload
+
+logger = logging.getLogger("analytics.alerts")
 
 
 async def process_stock_event(pool: AsyncConnectionPool, event: StockEventPayload) -> int:
@@ -21,27 +26,36 @@ async def process_stock_event(pool: AsyncConnectionPool, event: StockEventPayloa
                     prod_id = str(item.product_id)
 
                     if item.balance_after <= item.min_threshold:
-                        await cur.execute(
-                            """
-                            INSERT INTO low_stock_alerts (
-                                warehouse_id, product_id, current_quantity, min_threshold,
-                                status, last_event_id
-                            )
-                            VALUES (%s, %s, %s, %s, 'open', %s)
-                            ON CONFLICT (warehouse_id, product_id) WHERE status = 'open'
-                            DO UPDATE SET
-                                current_quantity = EXCLUDED.current_quantity,
-                                min_threshold = EXCLUDED.min_threshold,
-                                last_event_id = EXCLUDED.last_event_id
-                            """,
-                            (
+                        try:
+                            async with conn.transaction():
+                                await cur.execute(
+                                    """
+                                    INSERT INTO low_stock_alerts (
+                                        warehouse_id, product_id, current_quantity, min_threshold,
+                                        status, last_event_id
+                                    )
+                                    VALUES (%s, %s, %s, %s, 'open', %s)
+                                    ON CONFLICT (warehouse_id, product_id) WHERE status = 'open'
+                                    DO UPDATE SET
+                                        current_quantity = EXCLUDED.current_quantity,
+                                        min_threshold = EXCLUDED.min_threshold,
+                                        last_event_id = EXCLUDED.last_event_id
+                                    """,
+                                    (
+                                        wh_id,
+                                        prod_id,
+                                        item.balance_after,
+                                        item.min_threshold,
+                                        event.event_id,
+                                    ),
+                                )
+                        except ForeignKeyViolation:
+                            logger.warning(
+                                "Ignoring stale stock event %s for missing warehouse=%s product=%s",
+                                event.event_id,
                                 wh_id,
                                 prod_id,
-                                item.balance_after,
-                                item.min_threshold,
-                                event.event_id,
-                            ),
-                        )
+                            )
                     else:
                         await cur.execute(
                             """

@@ -1,0 +1,180 @@
+openapi: 3.0.3
+info:
+  title: StockFlow Order & Inventory API
+  version: 0.1.0
+  description: >
+    High-concurrency Multi-Warehouse Inventory, Order Checkout, and Stock Transfer API
+    built with Go, Chi, pgx/v5, PostgreSQL 16, and Redis 7.
+servers:
+  - url: http://localhost:8080
+    description: Local Docker Compose default
+  - url: http://localhost:8081
+    description: Local custom port override
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ErrorEnvelope:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }
+            request_id: { type: string }
+            details: { nullable: true }
+paths:
+  /healthz:
+    get:
+      summary: Liveness probe
+      responses:
+        "200": { description: Service alive }
+  /readyz:
+    get:
+      summary: Readiness probe (PostgreSQL + Redis)
+      responses:
+        "200": { description: Dependencies ready }
+        "503": { description: Dependency unavailable }
+  /api/v1/auth/register:
+    post:
+      summary: Register staff account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, full_name]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+                full_name: { type: string }
+      responses:
+        "201": { description: Staff account created }
+        "409": { description: Duplicate email }
+  /api/v1/auth/login:
+    post:
+      summary: Login and receive HS256 JWT bearer token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email, example: admin@stockflow.dev }
+                password: { type: string, example: admin123456 }
+      responses:
+        "200": { description: Authenticated }
+        "401": { description: Invalid credentials }
+  /api/v1/auth/me:
+    get:
+      summary: Get current authenticated user
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200": { description: User profile }
+  /api/v1/warehouses:
+    get:
+      summary: List active warehouses
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200": { description: Warehouse list }
+    post:
+      summary: Create warehouse (admin only)
+      security: [{ BearerAuth: [] }]
+      responses:
+        "201": { description: Warehouse created }
+  /api/v1/products:
+    get:
+      summary: List products (Redis cached, sets X-Cache HIT/MISS)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: query
+          name: search
+          schema: { type: string }
+        - in: query
+          name: category
+          schema: { type: string }
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 20 }
+      responses:
+        "200": { description: Paginated products }
+    post:
+      summary: Create product (admin only)
+      security: [{ BearerAuth: [] }]
+      responses:
+        "201": { description: Product created }
+  /api/v1/products/{id}:
+    get:
+      summary: Get product detail with per-warehouse stocks (Redis cached)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Product detail }
+    patch:
+      summary: Update product fields (admin only, invalidates cache)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Product updated }
+  /api/v1/stocks/adjust:
+    post:
+      summary: Adjust warehouse stock (admin only, writes ledger + emits stock.mutated)
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200": { description: Stock adjusted }
+        "409": { description: Insufficient stock }
+  /api/v1/transfers:
+    post:
+      summary: Atomic deadlock-free inter-warehouse stock transfer (admin only)
+      security: [{ BearerAuth: [] }]
+      responses:
+        "201": { description: Transfer completed }
+        "409": { description: Insufficient source stock }
+  /api/v1/orders:
+    post:
+      summary: High-concurrency multi-warehouse order checkout (Idempotency-Key required)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string }
+      responses:
+        "201": { description: Order confirmed }
+        "400": { description: Missing Idempotency-Key or validation error }
+        "409": { description: Insufficient stock or idempotency in flight }
+        "422": { description: Idempotency payload conflict }
+    get:
+      summary: List orders (admin sees all, staff sees own)
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200": { description: Order list }
+  /api/v1/orders/{id}:
+    get:
+      summary: Get order detail with line items
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Order detail }

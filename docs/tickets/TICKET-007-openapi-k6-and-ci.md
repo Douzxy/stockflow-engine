@@ -4,7 +4,7 @@
 - **Service / Area:** Shared / QA (`order-inventory-api`, `loadtests/`, `.github/workflows/`)
 - **Priority:** P1
 - **Dependencies:** TICKET-004, TICKET-006
-- **Status:** TODO
+- **Status:** DONE
 
 ---
 
@@ -45,10 +45,10 @@ Deliver interactive API documentation on the Go service, a reproducible `k6` con
 ---
 
 ## Acceptance Criteria
-- [ ] `GET http://localhost:8080/docs` loads Swagger UI and renders all Go endpoints cleanly.
-- [ ] `GET http://localhost:8000/docs` loads FastAPI Swagger UI cleanly.
-- [ ] Running `k6` against local Docker Compose confirms **0 overselling** (10 succeeded / 40 failed / final stock 0) and **0 server errors (5xx)**.
-- [ ] `.github/workflows/ci.yml` syntax is valid and passes all local equivalents (`go vet`, `go test -race`, `ruff`, `pytest`).
+- [x] `GET http://localhost:8080/docs` loads Swagger UI and renders all Go endpoints cleanly.
+- [x] `GET http://localhost:8000/docs` loads FastAPI Swagger UI cleanly.
+- [x] Running `k6` against local Docker Compose confirms **0 overselling** (10 succeeded / 40 failed / final stock 0) and **0 server errors (5xx)**.
+- [x] `.github/workflows/ci.yml` syntax is valid and passes all local equivalents (`go vet`, `go test -race`, `ruff`, `pytest`).
 
 ---
 

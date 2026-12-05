@@ -84,12 +84,13 @@ async def run_stream_worker(
                     count=10,
                     block=read_block,
                 )
-                backoff = 1.0
                 if not entries:
+                    backoff = 1.0
                     continue
                 for _stream_name, messages in entries:
                     for msg_id, fields in messages:
                         await handle_stream_message(pool, redis_client, msg_id, fields)
+                    backoff = 1.0
                     # If we had pending items under "0", loop again before blocking on ">".
                     if stream_cursor == "0" and len(messages) > 0:
                         break

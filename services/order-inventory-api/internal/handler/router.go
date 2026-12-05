@@ -58,6 +58,8 @@ func NewRouter(deps RouterDeps) http.Handler {
 
 	r.Get("/healthz", healthHandler.Healthz)
 	r.Get("/readyz", healthHandler.Readyz)
+	r.Get("/openapi.yaml", OpenAPISpec)
+	r.Get("/docs", SwaggerUI)
 
 	r.Route("/api/v1", func(api chi.Router) {
 		api.Use(middleware.RateLimit(deps.Redis, deps.Logger, scope, deps.RateLimitRPM))

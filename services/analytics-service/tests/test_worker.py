@@ -83,10 +83,30 @@ async def test_stream_worker_idempotent_alert_upsert_and_auto_resolve(
         assert len(open_alerts) == 1
         assert open_alerts[0]["current_quantity"] == 2
 
-        # 3. Malformed payload does not crash worker
+        # 3. Malformed payload and stale deleted warehouse/product FK do not crash worker
         bad_id = await redis_client.xadd(STREAM_KEY, {"payload": "{not-valid-json"})
         await handle_stream_message(
             pool, redis_client, bad_id, {"payload": "{not-valid-json"}
+        )
+
+        stale_evt = {
+            "event_id": str(uuid4()),
+            "event_type": "stock.mutated",
+            "occurred_at": "2026-12-06T00:02:00Z",
+            "reference_id": str(uuid4()),
+            "items": [
+                {
+                    "warehouse_id": str(uuid4()),
+                    "product_id": str(uuid4()),
+                    "delta": -1,
+                    "balance_after": 0,
+                    "min_threshold": 5,
+                }
+            ],
+        }
+        stale_id = await redis_client.xadd(STREAM_KEY, {"payload": json.dumps(stale_evt)})
+        await handle_stream_message(
+            pool, redis_client, stale_id, {"payload": json.dumps(stale_evt)}
         )
 
         # 4. Restock above threshold (balance 20 > 10) -> auto-resolves alert

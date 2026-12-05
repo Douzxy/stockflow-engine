@@ -123,6 +123,14 @@ func TestIntegration_HealthAuthAndDuplicateRegister(t *testing.T) {
 	assert.Equal(t, http.StatusOK, status)
 	assert.Contains(t, string(body), `"ready"`)
 
+	status, _, specBody := doJSONRequest(t, srv.URL, http.MethodGet, "/openapi.yaml", "", nil)
+	assert.Equal(t, http.StatusOK, status)
+	assert.Contains(t, string(specBody), "openapi: 3.0.3")
+
+	status, _, docsBody := doJSONRequest(t, srv.URL, http.MethodGet, "/docs", "", nil)
+	assert.Equal(t, http.StatusOK, status)
+	assert.Contains(t, string(docsBody), "SwaggerUIBundle")
+
 	// 2. Register new staff account (even if client sends unexpected role field)
 	email := fmt.Sprintf("it-%s@stockflow.dev", uuid.NewString())
 	t.Cleanup(func() {
