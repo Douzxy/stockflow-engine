@@ -57,7 +57,33 @@ services:
       timeout: 3s
       retries: 5
 
-  # `analytics-service` container will be wired in TICKET-005 once its Dockerfile exists.
+  # `analytics-service` container wired cleanly in TICKET-005.
+  analytics-service:
+    build:
+      context: ./services/analytics-service
+      dockerfile: Dockerfile
+    container_name: stockflow-analytics-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      PORT: 8000
+      DATABASE_URL: postgres://${POSTGRES_USER:-stockflow}:${POSTGRES_PASSWORD:-stockflow}@postgres:5432/${POSTGRES_DB:-stockflow}?sslmode=disable
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:-change-this-dev-jwt-secret-min-32-chars}
+      STREAM_WORKER_ENABLED: ${STREAM_WORKER_ENABLED:-true}
+      STREAM_BLOCK_MS: ${STREAM_BLOCK_MS:-5000}
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+    ports:
+      - "${ANALYTICS_API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz').read()"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
 
 volumes:
   stockflow_pg_data:

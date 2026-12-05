@@ -4,7 +4,7 @@
 - **Service / Area:** `services/analytics-service`
 - **Priority:** P0
 - **Dependencies:** TICKET-001, TICKET-004
-- **Status:** TODO
+- **Status:** DONE
 
 ---
 
@@ -50,11 +50,11 @@ Bootstrap `analytics-service` (Python 3.12 + FastAPI) matching `services/analyti
 ---
 
 ## Acceptance Criteria
-- [ ] `GET /healthz` and `GET /readyz` return `200` with live Postgres + Redis.
-- [ ] Publishing a low-stock `order.created` event from Go triggers an `open` row in `low_stock_alerts` visible via `GET /api/v1/alerts`.
-- [ ] Restocking via `POST /api/v1/stocks/adjust` automatically resolves the alert.
-- [ ] Reprocessing an identical event creates zero duplicate alerts.
-- [ ] `ruff check .` and `pytest -v` pass cleanly.
+- [x] `GET /healthz` and `GET /readyz` return `200` with live Postgres + Redis.
+- [x] Publishing a low-stock `order.created` event from Go triggers an `open` row in `low_stock_alerts` visible via `GET /api/v1/alerts`.
+- [x] Restocking via `POST /api/v1/stocks/adjust` automatically resolves the alert.
+- [x] Reprocessing an identical event creates zero duplicate alerts.
+- [x] `ruff check .` and `pytest -v` pass cleanly.
 
 ---
 
