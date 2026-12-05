@@ -2,9 +2,12 @@ from dataclasses import dataclass
 from typing import Annotated
 
 import jwt
-from fastapi import Depends, Header, Request
+from fastapi import Depends, Request
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from analytics.envelope import APIError
+
+_bearer_scheme = HTTPBearer(auto_error=False)
 
 
 @dataclass(frozen=True)
@@ -16,18 +19,14 @@ class AuthenticatedUser:
 
 def get_current_user(
     request: Request,
-    authorization: Annotated[str | None, Header()] = None,
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer_scheme)],
 ) -> AuthenticatedUser:
-    if not authorization:
-        raise APIError(401, "UNAUTHORIZED", "Missing Authorization header")
-
-    parts = authorization.split(" ", 1)
-    if len(parts) != 2 or parts[0].lower() != "bearer" or not parts[1].strip():
-        raise APIError(401, "UNAUTHORIZED", "Invalid Authorization header format")
+    if credentials is None or credentials.scheme.lower() != "bearer" or not credentials.credentials:
+        raise APIError(401, "UNAUTHORIZED", "Missing or invalid Authorization header")
 
     secret: str = request.app.state.settings.jwt_secret
     try:
-        payload = jwt.decode(parts[1].strip(), secret, algorithms=["HS256"])
+        payload = jwt.decode(credentials.credentials.strip(), secret, algorithms=["HS256"])
     except jwt.PyJWTError as exc:
         raise APIError(401, "UNAUTHORIZED", "Invalid or expired token") from exc
 

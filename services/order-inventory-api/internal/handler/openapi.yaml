@@ -6,10 +6,8 @@ info:
     High-concurrency Multi-Warehouse Inventory, Order Checkout, and Stock Transfer API
     built with Go, Chi, pgx/v5, PostgreSQL 16, and Redis 7.
 servers:
-  - url: http://localhost:8080
-    description: Local Docker Compose default
-  - url: http://localhost:8081
-    description: Local custom port override
+  - url: /
+    description: Current server
 components:
   securitySchemes:
     BearerAuth:
