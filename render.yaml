@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: stockflow-order-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./services/order-inventory-api/Dockerfile
+    dockerContext: ./services/order-inventory-api
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: "*"
+
+  - type: web
+    name: stockflow-analytics-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./services/analytics-service/Dockerfile
+    dockerContext: ./services/analytics-service
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: JWT_SECRET
+        fromService:
+          type: web
+          name: stockflow-order-api
+          envVarKey: JWT_SECRET
+      - key: STREAM_WORKER_ENABLED
+        value: "true"
+      - key: STREAM_BLOCK_MS
+        value: "15000"
+      - key: CORS_ORIGINS
+        value: "*"

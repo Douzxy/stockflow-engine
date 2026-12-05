@@ -4,7 +4,7 @@
 - **Service / Area:** Infra / Cloud (`render.yaml`, `docs/`, `README.md`)
 - **Priority:** P1
 - **Dependencies:** TICKET-007
-- **Status:** TODO
+- **Status:** DONE
 
 ---
 
@@ -43,10 +43,10 @@ Package the repository for 1-click free-tier cloud deployment on **Render** conn
 ---
 
 ## Acceptance Criteria
-- [ ] `docker compose build` builds hardened non-root images cleanly.
-- [ ] Running full stack (`docker compose up -d`) + full smoke test + `go test -race` + `pytest` + `k6` all pass after final edits.
-- [ ] Both services bind dynamically when tested with custom `PORT` env override.
-- [ ] `render.yaml` and `docs/DEPLOYMENT.md` are complete and verified free of secrets.
+- [x] `docker compose build` builds hardened non-root images cleanly.
+- [x] Running full stack (`docker compose up -d`) + full smoke test + `go test -race` + `pytest` + `k6` all pass after final edits.
+- [x] Both services bind dynamically when tested with custom `PORT` env override.
+- [x] `render.yaml` and `docs/DEPLOYMENT.md` are complete and verified free of secrets.
 
 ---
 

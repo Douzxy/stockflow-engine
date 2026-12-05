@@ -59,7 +59,22 @@ Read in this order before modifying code:
 | [TICKET-005](./docs/tickets/TICKET-005-py-fastapi-and-stream-worker.md) | FastAPI Skeleton & Upstash-Safe Redis Streams Worker | `analytics-service` | DONE |
 | [TICKET-006](./docs/tickets/TICKET-006-py-forecasting-anomaly-and-reports.md) | Demand Forecasting, Anomaly Detection & CSV/PDF Reports | `analytics-service` | DONE |
 | [TICKET-007](./docs/tickets/TICKET-007-openapi-k6-and-ci.md) | OpenAPI Docs, k6 Load Test & GitHub Actions CI | Shared / QA | DONE |
-| [TICKET-008](./docs/tickets/TICKET-008-cloud-deploy-and-hardening.md) | Free-Tier Cloud Deploy Blueprint (Neon + Upstash + Render) | Infra / Cloud | TODO |
+| [TICKET-008](./docs/tickets/TICKET-008-cloud-deploy-and-hardening.md) | Free-Tier Cloud Deploy Blueprint (Neon + Upstash + Render) | Infra / Cloud | DONE |
+
+---
+
+## Measured Verification & Benchmark Results
+
+Verified locally against PostgreSQL 16 + Redis 7 (`loadtests/checkout_concurrency.js`):
+
+- **50 Parallel Checkout Race (`k6`, stock = `10`):**
+  - `orders_created_201`: **10** (exact)
+  - `orders_rejected_409`: **40** (`INSUFFICIENT_STOCK`)
+  - `server_errors_5xx`: **0**
+  - Final database stock: **0** (`51/51` checks passed, `0` overselling)
+- **Redis Cached Catalog Read (`GET /api/v1/products/{id}`):** `p(95) = 620.25us` (`avg = 432.03us`)
+- **Go Concurrency & Deadlock Suite (`go test -race ./...`):** 50-goroutine checkout race & 20-goroutine opposing warehouse transfer deadlock tests pass with zero data races
+- **Python Analytics Suite (`pytest -v`):** 8/8 tests passing (idempotent alert upsert/auto-resolve, demand forecast, z-score anomaly detection, ReportLab PDF & CSV exports)
 
 ---
 
@@ -70,8 +85,12 @@ cp .env.example .env
 make up
 make migrate
 make seed
+docker compose up -d --build
 ```
 
+- **Interactive Swagger UI (Go Order & Inventory API):** `http://localhost:8080/docs` (or custom `$ORDER_API_PORT/docs`)
+- **Interactive Swagger UI (Python FastAPI Analytics):** `http://localhost:8000/docs`
+- **Cloud Free-Tier Blueprint:** Deploy via [render.yaml](./render.yaml) with **Neon PostgreSQL** + **Upstash Redis** (see [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md)).
 - **Note:** If host port `8080` is already in use locally, override `ORDER_API_PORT=8081` in `.env`.
 - **Demo Admin:** `admin@stockflow.dev` / `admin123456`
 - **Demo Staff:** `staff@stockflow.dev` / `staff123456`

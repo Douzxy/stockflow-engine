@@ -50,3 +50,27 @@ async def test_alerts_auth_and_rbac(client):
         headers={"Authorization": f"Bearer {admin_tok}"},
     )
     assert not_found.status_code == 404
+
+
+def test_cloud_tls_uri_parsing():
+    from analytics.config import Settings
+    from analytics.db import create_pool
+    from analytics.redis_client import create_redis_client
+
+    settings = Settings(
+        PORT=10000,
+        DATABASE_URL=(
+            "postgresql://user:pass@ep-demo-pooler.ap-southeast-1.aws.neon.tech/"
+            "neondb?sslmode=require"
+        ),
+        REDIS_URL="rediss://default:secret@demo.upstash.io:6379",
+        JWT_SECRET="render-cloud-jwt-secret-min-32-chars",
+        STREAM_BLOCK_MS=15000,
+    )
+    assert settings.port == 10000
+    assert settings.stream_block_ms == 15000
+    pool = create_pool(settings.database_url)
+    assert pool is not None
+    redis_client = create_redis_client(settings.redis_url)
+    assert redis_client.connection_pool.connection_class.__name__ == "SSLConnection"
+
