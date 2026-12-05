@@ -4,7 +4,7 @@
 - **Service / Area:** `services/order-inventory-api`
 - **Priority:** P0
 - **Dependencies:** TICKET-001
-- **Status:** TODO
+- **Status:** DONE
 
 ---
 
@@ -48,11 +48,11 @@ Bootstrap the Go service (`order-inventory-api`) following `services/order-inven
 ---
 
 ## Acceptance Criteria
-- [ ] `GET /healthz` returns `200` and `GET /readyz` returns `200` when Postgres + Redis are up (`503` if down).
-- [ ] Register -> Login -> `/auth/me` flow works end-to-end with real Postgres.
-- [ ] RBAC middleware blocks `staff` tokens from `admin` routes (`403`).
-- [ ] Rate limiter middleware returns `429` once threshold is exceeded.
-- [ ] Integration tests cover register duplicate, invalid password, expired JWT, RBAC, and rate limiting.
+- [x] `GET /healthz` returns `200` and `GET /readyz` returns `200` when Postgres + Redis are up (`503` if down).
+- [x] Register -> Login -> `/auth/me` flow works end-to-end with real Postgres.
+- [x] RBAC middleware blocks `staff` tokens from `admin` routes (`403`).
+- [x] Rate limiter middleware returns `429` once threshold is exceeded.
+- [x] Integration tests cover register duplicate, invalid password, expired JWT, RBAC, and rate limiting.
 
 ---
 

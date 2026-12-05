@@ -32,8 +32,32 @@ services:
       timeout: 3s
       retries: 10
 
-  # Application containers (`order-inventory-api` and `analytics-service`) will be
-  # wired into this Compose stack in TICKET-002 and TICKET-005 once their Dockerfiles exist.
+  order-inventory-api:
+    build:
+      context: ./services/order-inventory-api
+      dockerfile: Dockerfile
+    container_name: stockflow-order-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      PORT: 8080
+      DATABASE_URL: postgres://${POSTGRES_USER:-stockflow}:${POSTGRES_PASSWORD:-stockflow}@postgres:5432/${POSTGRES_DB:-stockflow}?sslmode=disable
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:-change-this-dev-jwt-secret-min-32-chars}
+      CORS_ORIGINS: ${CORS_ORIGINS:-*}
+    ports:
+      - "${ORDER_API_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # `analytics-service` container will be wired in TICKET-005 once its Dockerfile exists.
 
 volumes:
   stockflow_pg_data:
