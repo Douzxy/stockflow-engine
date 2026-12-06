@@ -43,6 +43,6 @@ flowchart LR
 | [TICKET-009](./TICKET-009-web-scaffold-design-system-and-api-client.md) | Next.js 15 Scaffold, Design System Tokens & Typed API Client | `apps/web` | P0 | TICKET-007 | DONE |
 | [TICKET-010](./TICKET-010-web-auth-rbac-and-app-shell.md) | Authentication, RBAC Context, App Shell & Command Center (`/`) | `apps/web` | P0 | TICKET-009 | DONE |
 | [TICKET-011](./TICKET-011-web-inventory-warehouses-and-transfers.md) | Inventory Catalog, Redis Cache Inspector, Warehouses & Transfers | `apps/web` | P0 | TICKET-010 | DONE |
-| [TICKET-012](./TICKET-012-web-orders-idempotency-and-history.md) | Multi-Warehouse Order Checkout, Idempotency Replay & History (`/orders`) | `apps/web` | P0 | TICKET-011 | TODO |
+| [TICKET-012](./TICKET-012-web-orders-idempotency-and-history.md) | Multi-Warehouse Order Checkout, Idempotency Replay & History (`/orders`) | `apps/web` | P0 | TICKET-011 | DONE |
 | [TICKET-013](./TICKET-013-web-analytics-alerts-and-reports.md) | Demand Forecast, Anomaly Detection, Low-Stock Alerts & Exports | `apps/web` | P1 | TICKET-010 | TODO |
 | [TICKET-014](./TICKET-014-web-tests-docker-and-ci.md) | Web E2E Tests, Multi-Stage Dockerfile, Compose Integration & CI | `apps/web` / Infra | P1 | TICKET-012, TICKET-013 | TODO |

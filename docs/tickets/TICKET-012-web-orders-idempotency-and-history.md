@@ -4,7 +4,7 @@
 - **Service / Area:** Frontend (`apps/web/`)
 - **Priority:** P0 (Blocker)
 - **Dependencies:** TICKET-011
-- **Status:** TODO
+- **Status:** DONE
 
 ---
 
@@ -39,10 +39,10 @@ Build `/orders` enabling both `admin` and `staff` users to create multi-item ord
 ---
 
 ## Acceptance Criteria
-- [ ] Submitting a multi-item order succeeds (`201`), updates order history, and deducts warehouse stock visible in `/inventory`.
-- [ ] Clicking **"Replay Same Request & Key"** immediately after checkout returns the identical `order_number` with zero duplicate orders and zero extra stock deduction.
-- [ ] Modifying items while keeping a previously used `Idempotency-Key` surfaces `IDEMPOTENCY_CONFLICT` cleanly with one-click recovery.
-- [ ] Unit/component tests verify `Idempotency-Key` header stability across retries and conflict recovery UI.
+- [x] Submitting a multi-item order succeeds (`201`), updates order history, and deducts warehouse stock visible in `/inventory`.
+- [x] Clicking **"Replay Same Request & Key"** immediately after checkout returns the identical `order_number` with zero duplicate orders and zero extra stock deduction.
+- [x] Modifying items while keeping a previously used `Idempotency-Key` surfaces `IDEMPOTENCY_CONFLICT` cleanly with one-click recovery.
+- [x] Unit/component tests verify `Idempotency-Key` header stability across retries and conflict recovery UI.
 
 ---
 
