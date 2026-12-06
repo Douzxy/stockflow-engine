@@ -11,8 +11,15 @@ import {
   YAxis,
 } from "recharts";
 import type { ForecastItem } from "@/lib/schemas/analytics";
+import { cn } from "@/lib/utils";
 
-export function ForecastChart({ items }: { items: ForecastItem[] }) {
+export function ForecastChart({
+  items,
+  heightClass = "h-72",
+}: {
+  items: ForecastItem[];
+  heightClass?: string;
+}) {
   const chartData = items.map((item) => ({
     label: `${item.sku} (${item.warehouse_code})`,
     current_quantity: item.current_quantity,
@@ -20,19 +27,19 @@ export function ForecastChart({ items }: { items: ForecastItem[] }) {
   }));
 
   return (
-    <div className="h-72 w-full">
+    <div className={cn("w-full", heightClass)}>
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={chartData} margin={{ top: 10, right: 16, left: 28, bottom: 16 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+        <BarChart data={chartData} margin={{ top: 10, right: 16, left: 42, bottom: 18 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="#e5e2da" vertical={false} />
           <XAxis
             dataKey="label"
-            tick={{ fontSize: 11 }}
+            tick={{ fontSize: 11, fill: "#57534e" }}
             interval={0}
             angle={-15}
             textAnchor="end"
             height={60}
           />
-          <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
+          <YAxis tick={{ fontSize: 11, fill: "#57534e" }} allowDecimals={false} />
           <Tooltip
             contentStyle={{
               backgroundColor: "var(--card)",
@@ -45,7 +52,7 @@ export function ForecastChart({ items }: { items: ForecastItem[] }) {
           <Bar
             dataKey="current_quantity"
             name="Current Stock"
-            fill="#4f46e5"
+            fill="#0f766e"
             isAnimationActive={false}
             radius={[3, 3, 0, 0]}
           />

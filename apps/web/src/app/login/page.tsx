@@ -62,7 +62,7 @@ export default function LoginPage() {
       <Card className="w-full max-w-md">
         <CardHeader>
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-primary text-xs font-mono-tabular text-primary-foreground">
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-teal-700 text-xs font-mono-tabular text-white dark:bg-teal-600">
               SF
             </span>
             <CardTitle className="text-lg">Sign in to StockFlow Console</CardTitle>

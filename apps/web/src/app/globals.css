@@ -3,25 +3,27 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #f7f6f3;
+  --sidebar: #efede7;
+  --foreground: #1c1917;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #1c1917;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #4f46e5;
-  --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #f1f5f9;
-  --accent-foreground: #0f172a;
+  --popover-foreground: #1c1917;
+  --primary: #18181b;
+  --primary-foreground: #fafaf9;
+  --brand: #0f766e;
+  --secondary: #efede8;
+  --secondary-foreground: #1c1917;
+  --muted: #f0eee9;
+  --muted-foreground: #57534e;
+  --accent: #eae7e0;
+  --accent-foreground: #1c1917;
   --destructive: #e11d48;
   --destructive-foreground: #ffffff;
-  --border: #e2e8f0;
-  --input: #cbd5e1;
-  --ring: #4f46e5;
+  --border: #e5e2da;
+  --input: #d6d3cb;
+  --ring: #0f766e;
   --radius: 0.5rem;
 
   /* Backward-compatible semantic aliases */
@@ -30,40 +32,43 @@
   --bg-muted: var(--muted);
   --border-subtle: var(--border);
   --text-primary: var(--foreground);
-  --text-secondary: #475569;
+  --text-secondary: var(--muted-foreground);
 }
 
 .dark {
-  --background: #09090b;
-  --foreground: #fafafa;
-  --card: #18181b;
-  --card-foreground: #fafafa;
-  --popover: #18181b;
-  --popover-foreground: #fafafa;
-  --primary: #6366f1;
-  --primary-foreground: #ffffff;
-  --secondary: #27272a;
-  --secondary-foreground: #fafafa;
-  --muted: #27272a;
-  --muted-foreground: #a1a1aa;
-  --accent: #27272a;
-  --accent-foreground: #fafafa;
+  --background: #0c0a09;
+  --sidebar: #141210;
+  --foreground: #fafaf9;
+  --card: #1c1917;
+  --card-foreground: #fafaf9;
+  --popover: #1c1917;
+  --popover-foreground: #fafaf9;
+  --primary: #fafaf9;
+  --primary-foreground: #18181b;
+  --brand: #14b8a6;
+  --secondary: #292524;
+  --secondary-foreground: #fafaf9;
+  --muted: #292524;
+  --muted-foreground: #a8a29e;
+  --accent: #292524;
+  --accent-foreground: #fafaf9;
   --destructive: #f43f5e;
   --destructive-foreground: #ffffff;
-  --border: #27272a;
-  --input: #3f3f46;
-  --ring: #6366f1;
+  --border: #292524;
+  --input: #44403c;
+  --ring: #14b8a6;
 
   --bg-canvas: var(--background);
   --bg-surface: var(--card);
   --bg-muted: var(--muted);
   --border-subtle: var(--border);
   --text-primary: var(--foreground);
-  --text-secondary: #a1a1aa;
+  --text-secondary: var(--muted-foreground);
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-sidebar: var(--sidebar);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -71,6 +76,7 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-brand: var(--brand);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -101,13 +107,13 @@
   }
 
   ::selection {
-    background-color: rgba(79, 70, 229, 0.16);
+    background-color: rgba(15, 118, 110, 0.16);
     color: var(--foreground);
   }
 
   input,
   textarea {
-    caret-color: var(--primary);
+    caret-color: var(--brand);
   }
 
   *:focus-visible {

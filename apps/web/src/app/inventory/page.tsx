@@ -46,13 +46,6 @@ import { ErrorBanner } from "@/components/ui/error-banner";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   Sheet,
   SheetContent,
   SheetDescription,
@@ -300,8 +293,8 @@ function InventoryContent() {
 
       {productsQuery.error ? <ErrorBanner error={productsQuery.error} /> : null}
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-1 flex-wrap items-center gap-2">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-1 flex-wrap items-center gap-2.5">
           <Input
             type="search"
             value={searchInput}
@@ -310,24 +303,35 @@ function InventoryContent() {
             aria-label="Search SKU or product name"
             className="max-w-xs"
           />
-          <Select
-            value={categoryFilter}
-            onValueChange={(val) => {
-              setCategoryFilter(val);
-              setPage(1);
-            }}
+          <div
+            className="flex flex-wrap items-center gap-1 rounded-md border border-border bg-muted p-0.5"
+            role="group"
+            aria-label="Category quick filter"
           >
-            <SelectTrigger aria-label="Filter by category" className="w-48">
-              <SelectValue placeholder="All Categories" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Categories</SelectItem>
-              <SelectItem value="Electronics">Electronics</SelectItem>
-              <SelectItem value="Peripherals">Peripherals</SelectItem>
-              <SelectItem value="Warehouse Gear">Warehouse Gear</SelectItem>
-              <SelectItem value="Networking">Networking</SelectItem>
-            </SelectContent>
-          </Select>
+            {[
+              { value: "all", label: "All" },
+              { value: "Electronics", label: "Electronics" },
+              { value: "Peripherals", label: "Peripherals" },
+              { value: "Warehouse Gear", label: "Warehouse Gear" },
+              { value: "Networking", label: "Networking" },
+            ].map((cat) => (
+              <button
+                key={cat.value}
+                type="button"
+                onClick={() => {
+                  setCategoryFilter(cat.value);
+                  setPage(1);
+                }}
+                className={`rounded px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                  categoryFilter === cat.value
+                    ? "bg-card text-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {cat.label}
+              </button>
+            ))}
+          </div>
         </div>
         <p className="text-xs font-mono-tabular text-muted-foreground">
           Showing {products.length} of {total} SKUs

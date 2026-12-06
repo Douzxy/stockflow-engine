@@ -114,14 +114,17 @@ export function AppShell({ children }: { children: ReactNode }) {
             href={item.href}
             onClick={closeDrawer}
             className={cn(
-              "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors duration-150",
+              "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-all duration-150",
               isCollapsed && "justify-center px-0",
               active
-                ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                ? "border border-border bg-card text-foreground shadow-[0_1px_2px_rgba(28,25,23,0.06)]"
+                : "border border-transparent text-muted-foreground hover:bg-card/60 hover:text-foreground",
             )}
           >
-            <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <Icon
+              className={cn("h-4 w-4 shrink-0", active && "text-brand")}
+              aria-hidden="true"
+            />
             {!isCollapsed ? <span className="truncate">{item.label}</span> : null}
           </Link>
         );
@@ -147,7 +150,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           collapsed ? "lg:grid-cols-[68px_1fr]" : "lg:grid-cols-[248px_1fr]",
         )}
       >
-        <aside className="hidden border-r border-border bg-card lg:flex lg:flex-col lg:justify-between lg:sticky lg:top-0 lg:h-screen">
+        <aside className="hidden border-r border-border bg-sidebar lg:flex lg:flex-col lg:justify-between lg:sticky lg:top-0 lg:h-screen">
           <div>
             <div
               className={cn(
@@ -159,7 +162,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 href="/"
                 className="flex items-center gap-2 text-sm font-semibold tracking-tight text-foreground"
               >
-                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary text-xs font-mono-tabular text-primary-foreground">
+                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-teal-700 text-xs font-mono-tabular text-white dark:bg-teal-600">
                   SF
                 </span>
                 {!collapsed ? <span>StockFlow WMS</span> : null}
@@ -207,10 +210,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         </aside>
 
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-          <SheetContent side="left" className="p-0">
+          <SheetContent side="left" className="bg-sidebar p-0">
             <SheetHeader className="px-4 py-3.5">
               <SheetTitle className="flex items-center gap-2 text-sm">
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded bg-primary text-xs font-mono-tabular text-primary-foreground">
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded bg-teal-700 text-xs font-mono-tabular text-white dark:bg-teal-600">
                   SF
                 </span>
                 StockFlow WMS
@@ -275,7 +278,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       <span className="max-w-[130px] truncate text-xs font-medium">
                         {user.full_name}
                       </span>
-                      <Badge tone={user.role === "admin" ? "indigo" : "neutral"} mono>
+                      <Badge tone={user.role === "admin" ? "teal" : "neutral"} mono>
                         {user.role}
                       </Badge>
                       <ChevronDown className="h-3.5 w-3.5 opacity-60" />

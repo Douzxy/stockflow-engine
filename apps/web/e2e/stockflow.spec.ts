@@ -10,6 +10,7 @@ test.describe("StockFlow Console E2E (Live Go + Python Backends)", () => {
 
     await expect(page.getByRole("heading", { name: "Command Center" })).toBeVisible();
     await expect(page.getByText("Go: ready")).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator(".recharts-wrapper svg").first()).toBeVisible({ timeout: 10_000 });
     await page.screenshot({ path: "/tmp/stockflow-wms-overview.png", fullPage: true });
 
     await page.getByRole("link", { name: /Inventory & Cache/i }).click();
