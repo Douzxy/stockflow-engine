@@ -66,12 +66,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
 
     app.add_middleware(RequestIDMiddleware)
+    cors_origins = cfg.cors_origin_list()
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=cfg.cors_origin_list(),
-        allow_credentials=True,
+        allow_origins=cors_origins,
+        allow_credentials=cors_origins != ["*"],
         allow_methods=["*"],
         allow_headers=["*"],
+        expose_headers=["Content-Disposition", "X-Request-ID"],
     )
 
     app.add_exception_handler(APIError, api_error_handler)

@@ -47,7 +47,7 @@ func NewRouter(deps RouterDeps) http.Handler {
 		AllowedOrigins: deps.CORSOrigins,
 		AllowedMethods: []string{"GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"},
 		AllowedHeaders: []string{"Accept", "Authorization", "Content-Type", "Idempotency-Key", "X-Request-ID"},
-		ExposedHeaders: []string{"X-Request-ID", "X-Cache", "X-RateLimit-Limit", "X-RateLimit-Remaining", "Retry-After"},
+		ExposedHeaders: []string{"X-Request-ID", "X-Cache", "X-Idempotency-Replayed", "X-RateLimit-Limit", "X-RateLimit-Remaining", "Retry-After"},
 		MaxAge:         300,
 	}))
 
