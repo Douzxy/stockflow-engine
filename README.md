@@ -5,9 +5,9 @@ High-concurrency Multi-Warehouse Inventory, Order Checkout, and Demand Analytics
 Designed to run locally with a single `docker compose up --build` command while deployed 100% on free-tier cloud infrastructure (**Vercel**, **Neon PostgreSQL**, and **Upstash Redis**, with [render.yaml](./render.yaml) blueprint support).
 
 > **Live Demo**
-> - **Web Operational Console (Next.js 15 + `shadcn/ui`):** https://stockflow-web-iota.vercel.app
-> - **Go Order & Inventory Swagger UI (`/docs`):** https://stockflow-order-api.vercel.app/docs
-> - **Python FastAPI Analytics Swagger UI (`/docs`):** https://stockflow-analytics-api.vercel.app/docs
+> - **Web Operational Console (Next.js 15 + `shadcn/ui`):** https://stockflow.edopriyatna.my.id
+> - **Go Order & Inventory Swagger UI (`/docs`):** https://stockflow-api.edopriyatna.my.id/docs
+> - **Python FastAPI Analytics Swagger UI (`/docs`):** https://stockflow-analytics.edopriyatna.my.id/docs
 > - **Demo Login:** Admin `admin@stockflow.dev` / `admin123456` · Staff `staff@stockflow.dev` / `staff123456`
 
 ---
