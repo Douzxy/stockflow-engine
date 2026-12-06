@@ -4,7 +4,7 @@
 - **Service / Area:** Frontend (`apps/web/`)
 - **Priority:** P0 (Blocker)
 - **Dependencies:** TICKET-009
-- **Status:** TODO
+- **Status:** DONE
 
 ---
 
@@ -39,10 +39,10 @@ Implement user authentication (`/login`, `/register`), persistent JWT session ma
 ---
 
 ## Acceptance Criteria
-- [ ] Logging in as seeded `admin` and `staff` navigates to `/` and shows accurate role badges.
-- [ ] Registering a new user creates a `staff` account (`201`) and transitions smoothly to login/session.
-- [ ] Command Center displays live `/readyz` status for both backend services and real KPI counts from API responses.
-- [ ] Component unit tests cover `/login` validation, `401` handling, and role-based UI visibility.
+- [x] Logging in as seeded `admin` and `staff` navigates to `/` and shows accurate role badges.
+- [x] Registering a new user creates a `staff` account (`201`) and transitions smoothly to login/session.
+- [x] Command Center displays live `/readyz` status for both backend services and real KPI counts from API responses.
+- [x] Component unit tests cover `/login` validation, `401` handling, and role-based UI visibility.
 
 ---
 
