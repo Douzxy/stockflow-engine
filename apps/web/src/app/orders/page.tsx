@@ -6,10 +6,25 @@ import { AppShell } from "@/components/layout/app-shell";
 import { OrderCheckoutForm } from "@/components/orders/order-checkout-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorBanner } from "@/components/ui/error-banner";
-import { Sheet } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { useAuth } from "@/contexts/auth-context";
 import { orderApi } from "@/lib/api/order-api";
 import { formatDateTime, formatIDR } from "@/lib/format";
@@ -60,11 +75,11 @@ function OrdersContent() {
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-[var(--border-subtle)] pb-5">
-        <h1 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
+      <div className="border-b border-border pb-5">
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">
           Orders & Idempotent Checkout
         </h1>
-        <p className="mt-1 text-sm text-[var(--text-secondary)]">
+        <p className="mt-1 text-sm text-muted-foreground">
           {isAdmin
             ? "Create multi-warehouse orders, verify idempotency replays, and inspect all operator orders."
             : "Create multi-warehouse orders, verify idempotency replays, and inspect your own order history."}
@@ -87,8 +102,8 @@ function OrdersContent() {
 
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-[var(--text-primary)]">Order History</h2>
-          <span className="text-xs font-mono-tabular text-[var(--text-secondary)]">
+          <h2 className="text-sm font-semibold text-foreground">Order History</h2>
+          <span className="text-xs font-mono-tabular text-muted-foreground">
             {totalOrders} total orders
           </span>
         </div>
@@ -96,42 +111,44 @@ function OrdersContent() {
         {ordersQuery.error ? <ErrorBanner error={ordersQuery.error} /> : null}
 
         {ordersQuery.isLoading ? (
-          <div className="space-y-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+          <Card className="space-y-2 p-4">
             <Skeleton className="h-10 w-full" />
             <Skeleton className="h-10 w-full" />
-          </div>
+          </Card>
         ) : orders.length > 0 ? (
-          <div className="overflow-x-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-[var(--border-subtle)] bg-[var(--bg-muted)] text-xs text-[var(--text-secondary)]">
-                <tr>
-                  <th className="px-4 py-2.5 font-medium">Order #</th>
-                  <th className="px-4 py-2.5 font-medium">Status</th>
-                  <th className="px-4 py-2.5 font-medium">Idempotency Key</th>
-                  <th className="px-4 py-2.5 font-medium text-right">Total</th>
-                  <th className="px-4 py-2.5 font-medium text-right">Created</th>
-                  <th className="px-4 py-2.5 font-medium text-right">Details</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--border-subtle)]">
+          <Card className="overflow-hidden">
+            <Table>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead>Order #</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Idempotency Key</TableHead>
+                  <TableHead className="text-right">Total</TableHead>
+                  <TableHead className="text-right">Created</TableHead>
+                  <TableHead className="text-right">Details</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {orders.map((ord) => (
-                  <tr key={ord.id} className="hover:bg-[var(--bg-canvas)]">
-                    <td className="px-4 py-3 font-mono-tabular font-medium">{ord.order_number}</td>
-                    <td className="px-4 py-3">
+                  <TableRow key={ord.id}>
+                    <TableCell className="font-mono-tabular font-medium">
+                      {ord.order_number}
+                    </TableCell>
+                    <TableCell>
                       <Badge tone={ord.status === "confirmed" ? "emerald" : "neutral"} mono>
                         {ord.status}
                       </Badge>
-                    </td>
-                    <td className="px-4 py-3 text-xs font-mono-tabular text-[var(--text-secondary)]">
+                    </TableCell>
+                    <TableCell className="text-xs font-mono-tabular text-muted-foreground">
                       {ord.idempotency_key ? `${ord.idempotency_key.slice(0, 14)}…` : "—"}
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono-tabular">
+                    </TableCell>
+                    <TableCell className="text-right font-mono-tabular">
                       {formatIDR(ord.total_amount)}
-                    </td>
-                    <td className="px-4 py-3 text-right text-xs font-mono-tabular text-[var(--text-secondary)]">
+                    </TableCell>
+                    <TableCell className="text-right text-xs font-mono-tabular text-muted-foreground">
                       {formatDateTime(ord.created_at)}
-                    </td>
-                    <td className="px-4 py-3 text-right">
+                    </TableCell>
+                    <TableCell className="text-right">
                       <Button
                         type="button"
                         variant="outline"
@@ -140,12 +157,12 @@ function OrdersContent() {
                       >
                         Inspect
                       </Button>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </TableBody>
+            </Table>
+          </Card>
         ) : (
           <EmptyState
             title="No orders placed yet"
@@ -164,9 +181,7 @@ function OrdersContent() {
             >
               Previous
             </Button>
-            <span className="text-xs font-mono-tabular text-[var(--text-secondary)]">
-              Page {page}
-            </span>
+            <span className="text-xs font-mono-tabular text-muted-foreground">Page {page}</span>
             <Button
               type="button"
               variant="outline"
@@ -182,72 +197,84 @@ function OrdersContent() {
 
       <Sheet
         open={Boolean(selectedOrderId)}
-        onClose={() => setSelectedOrderId(null)}
-        title={orderDetail ? `Order ${orderDetail.order_number}` : "Order Detail"}
-        subtitle={orderDetail ? `ID: ${orderDetail.id}` : undefined}
+        onOpenChange={(open) => {
+          if (!open) setSelectedOrderId(null);
+        }}
       >
-        {orderDetailQuery.isLoading ? (
-          <div className="space-y-3">
-            <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-24 w-full" />
-          </div>
-        ) : orderDetailQuery.error ? (
-          <ErrorBanner error={orderDetailQuery.error} />
-        ) : orderDetail ? (
-          <div className="space-y-4 text-sm">
-            <div className="grid grid-cols-2 gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-xs">
-              <div>
-                <p className="text-[var(--text-secondary)]">Status</p>
-                <Badge className="mt-1" tone="emerald" mono>
-                  {orderDetail.status}
-                </Badge>
-              </div>
-              <div>
-                <p className="text-[var(--text-secondary)]">Total Amount</p>
-                <p className="mt-1 font-mono-tabular font-semibold">
-                  {formatIDR(orderDetail.total_amount)}
-                </p>
-              </div>
-              <div className="col-span-2">
-                <p className="text-[var(--text-secondary)]">Idempotency-Key</p>
-                <p className="mt-1 break-all font-mono-tabular">
-                  {orderDetail.idempotency_key ?? "—"}
-                </p>
-              </div>
-            </div>
+        <SheetContent>
+          <SheetHeader>
+            <SheetTitle>{orderDetail ? `Order ${orderDetail.order_number}` : "Order Detail"}</SheetTitle>
+            {orderDetail ? <SheetDescription>ID: {orderDetail.id}</SheetDescription> : null}
+          </SheetHeader>
 
-            <div>
-              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-                Line Items
-              </h3>
-              {orderDetail.items && orderDetail.items.length > 0 ? (
-                <div className="divide-y divide-[var(--border-subtle)] rounded-lg border border-[var(--border-subtle)]">
-                  {orderDetail.items.map((item) => (
-                    <div key={item.id} className="flex items-center justify-between px-4 py-3 text-xs">
-                      <div>
-                        <p className="font-mono-tabular">Product: {item.product_id.slice(0, 8)}…</p>
-                        <p className="mt-0.5 font-mono-tabular text-[var(--text-secondary)]">
-                          Warehouse: {item.warehouse_id.slice(0, 8)}…
-                        </p>
-                      </div>
-                      <div className="text-right font-mono-tabular">
-                        <p>
-                          {item.quantity} × {formatIDR(item.unit_price)}
-                        </p>
-                        <p className="font-semibold">{formatIDR(item.quantity * item.unit_price)}</p>
-                      </div>
-                    </div>
-                  ))}
+          <div className="flex-1 overflow-y-auto px-5 py-4">
+            {orderDetailQuery.isLoading ? (
+              <div className="space-y-3">
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-24 w-full" />
+              </div>
+            ) : orderDetailQuery.error ? (
+              <ErrorBanner error={orderDetailQuery.error} />
+            ) : orderDetail ? (
+              <div className="space-y-4 text-sm">
+                <div className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-background p-3 text-xs">
+                  <div>
+                    <p className="text-muted-foreground">Status</p>
+                    <Badge className="mt-1" tone="emerald" mono>
+                      {orderDetail.status}
+                    </Badge>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">Total Amount</p>
+                    <p className="mt-1 font-mono-tabular font-semibold">
+                      {formatIDR(orderDetail.total_amount)}
+                    </p>
+                  </div>
+                  <div className="col-span-2">
+                    <p className="text-muted-foreground">Idempotency-Key</p>
+                    <p className="mt-1 break-all font-mono-tabular">
+                      {orderDetail.idempotency_key ?? "—"}
+                    </p>
+                  </div>
                 </div>
-              ) : (
-                <EmptyState
-                  title="No line items returned"
-                  description="Line items are recorded in order_items."
-                />
-              )}
-            </div>
+
+                <div>
+                  <h3 className="mb-2 text-xs font-semibold text-muted-foreground">Line Items</h3>
+                  {orderDetail.items && orderDetail.items.length > 0 ? (
+                    <div className="divide-y divide-border rounded-lg border border-border">
+                      {orderDetail.items.map((item) => (
+                        <div
+                          key={item.id}
+                          className="flex items-center justify-between px-4 py-3 text-xs"
+                        >
+                          <div>
+                            <p className="font-mono-tabular">Product: {item.product_id.slice(0, 8)}…</p>
+                            <p className="mt-0.5 font-mono-tabular text-muted-foreground">
+                              Warehouse: {item.warehouse_id.slice(0, 8)}…
+                            </p>
+                          </div>
+                          <div className="text-right font-mono-tabular">
+                            <p>
+                              {item.quantity} × {formatIDR(item.unit_price)}
+                            </p>
+                            <p className="font-semibold">
+                              {formatIDR(item.quantity * item.unit_price)}
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <EmptyState
+                      title="No line items returned"
+                      description="Line items are recorded in order_items."
+                    />
+                  )}
+                </div>
+              </div>
+            ) : null}
           </div>
-        ) : null}
+        </SheetContent>
       </Sheet>
     </div>
   );

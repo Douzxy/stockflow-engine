@@ -6,22 +6,70 @@ import {
   createColumnHelper,
   flexRender,
   getCoreRowModel,
+  getSortedRowModel,
   useReactTable,
+  type SortingState,
 } from "@tanstack/react-table";
-import { Pencil, Plus, RefreshCw, SlidersHorizontal } from "lucide-react";
+import {
+  ArrowUpDown,
+  Boxes,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  RefreshCw,
+  SlidersHorizontal,
+} from "lucide-react";
 import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { AppShell } from "@/components/layout/app-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
+import { Card } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorBanner } from "@/components/ui/error-banner";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
-import { Sheet } from "@/components/ui/sheet";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { SearchableCombobox } from "@/components/wms/searchable-combobox";
+import { StockHealthBar } from "@/components/wms/stock-health-bar";
 import { useAuth } from "@/contexts/auth-context";
 import { orderApi } from "@/lib/api/order-api";
 import { formatDateTime, formatIDR } from "@/lib/format";
@@ -33,6 +81,7 @@ import {
   type CreateProductInput,
   type Product,
   type UpdateProductInput,
+  type Warehouse,
 } from "@/lib/schemas/inventory";
 
 const columnHelper = createColumnHelper<Product>();
@@ -43,8 +92,9 @@ function InventoryContent() {
 
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("all");
   const [page, setPage] = useState(1);
+  const [sorting, setSorting] = useState<SortingState>([]);
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
@@ -63,7 +113,7 @@ function InventoryContent() {
     queryFn: () =>
       orderApi.listProducts(token!, {
         search: debouncedSearch || undefined,
-        category: categoryFilter || undefined,
+        category: categoryFilter === "all" ? undefined : categoryFilter,
         page,
         limit: 20,
       }),
@@ -98,19 +148,46 @@ function InventoryContent() {
 
   const columns = [
     columnHelper.accessor("sku", {
-      header: "SKU",
+      header: ({ column }) => (
+        <button
+          type="button"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+          className="inline-flex items-center gap-1 hover:text-foreground cursor-pointer"
+        >
+          <span>SKU</span>
+          <ArrowUpDown className="h-3 w-3" />
+        </button>
+      ),
       cell: (info) => <span className="font-mono-tabular font-medium">{info.getValue()}</span>,
     }),
     columnHelper.accessor("name", {
-      header: "Product Name",
-      cell: (info) => <span className="font-medium text-[var(--text-primary)]">{info.getValue()}</span>,
+      header: ({ column }) => (
+        <button
+          type="button"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+          className="inline-flex items-center gap-1 hover:text-foreground cursor-pointer"
+        >
+          <span>Product Name</span>
+          <ArrowUpDown className="h-3 w-3" />
+        </button>
+      ),
+      cell: (info) => <span className="font-medium text-foreground">{info.getValue()}</span>,
     }),
     columnHelper.accessor("category", {
       header: "Category",
       cell: (info) => <Badge tone="neutral">{info.getValue()}</Badge>,
     }),
     columnHelper.accessor("unit_price", {
-      header: "Unit Price",
+      header: ({ column }) => (
+        <button
+          type="button"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+          className="inline-flex items-center gap-1 hover:text-foreground cursor-pointer"
+        >
+          <span>Unit Price</span>
+          <ArrowUpDown className="h-3 w-3" />
+        </button>
+      ),
       cell: (info) => <span className="font-mono-tabular">{formatIDR(info.getValue())}</span>,
     }),
     columnHelper.accessor("is_active", {
@@ -123,7 +200,7 @@ function InventoryContent() {
     }),
     columnHelper.display({
       id: "actions",
-      header: "Actions",
+      header: () => <span className="sr-only">Actions</span>,
       cell: ({ row }) => (
         <div className="flex items-center justify-end gap-1.5">
           <Button
@@ -132,30 +209,38 @@ function InventoryContent() {
             size="sm"
             onClick={() => setSelectedProductId(row.original.id)}
           >
-            Stocks
+            <Boxes className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Stocks</span>
           </Button>
           {isAdmin ? (
-            <>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                aria-label={`Adjust stock for ${row.original.sku}`}
-                onClick={() => setAdjustProduct(row.original)}
-              >
-                <SlidersHorizontal className="h-3.5 w-3.5" />
-                <span>Adjust</span>
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                aria-label={`Edit ${row.original.sku}`}
-                onClick={() => setEditingProduct(row.original)}
-              >
-                <Pencil className="h-3.5 w-3.5" />
-              </Button>
-            </>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8"
+                  aria-label={`Actions for ${row.original.sku}`}
+                >
+                  <MoreHorizontal className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => setSelectedProductId(row.original.id)}>
+                  <Boxes className="h-3.5 w-3.5" />
+                  <span>Inspect Warehouse Stocks</span>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => setAdjustProduct(row.original)}>
+                  <SlidersHorizontal className="h-3.5 w-3.5" />
+                  <span>Adjust Stock</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setEditingProduct(row.original)}>
+                  <Pencil className="h-3.5 w-3.5" />
+                  <span>Edit Product</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           ) : null}
         </div>
       ),
@@ -165,7 +250,10 @@ function InventoryContent() {
   const table = useReactTable({
     data: products,
     columns,
+    state: { sorting },
+    onSortingChange: setSorting,
     getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
   });
 
   const detail = productDetailQuery.data?.data;
@@ -173,12 +261,12 @@ function InventoryContent() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
+          <h1 className="text-xl font-semibold tracking-tight text-foreground">
             Inventory Catalog
           </h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+          <p className="mt-1 text-sm text-muted-foreground">
             Browse cached product SKUs, inspect multi-warehouse balances, and manage stock overrides.
           </p>
         </div>
@@ -224,61 +312,64 @@ function InventoryContent() {
           />
           <Select
             value={categoryFilter}
-            onChange={(e) => {
-              setCategoryFilter(e.target.value);
+            onValueChange={(val) => {
+              setCategoryFilter(val);
               setPage(1);
             }}
-            aria-label="Filter by category"
-            className="w-48"
           >
-            <option value="">All Categories</option>
-            <option value="Electronics">Electronics</option>
-            <option value="Peripherals">Peripherals</option>
-            <option value="Warehouse Gear">Warehouse Gear</option>
-            <option value="Networking">Networking</option>
+            <SelectTrigger aria-label="Filter by category" className="w-48">
+              <SelectValue placeholder="All Categories" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Categories</SelectItem>
+              <SelectItem value="Electronics">Electronics</SelectItem>
+              <SelectItem value="Peripherals">Peripherals</SelectItem>
+              <SelectItem value="Warehouse Gear">Warehouse Gear</SelectItem>
+              <SelectItem value="Networking">Networking</SelectItem>
+            </SelectContent>
           </Select>
         </div>
-        <p className="text-xs font-mono-tabular text-[var(--text-secondary)]">
+        <p className="text-xs font-mono-tabular text-muted-foreground">
           Showing {products.length} of {total} SKUs
         </p>
       </div>
 
       {productsQuery.isLoading ? (
-        <div className="space-y-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+        <Card className="space-y-2 p-4">
           <Skeleton className="h-9 w-full" />
           <Skeleton className="h-10 w-full" />
           <Skeleton className="h-10 w-full" />
-        </div>
+        </Card>
       ) : products.length > 0 ? (
-        <div className="overflow-x-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-[var(--border-subtle)] bg-[var(--bg-muted)] text-xs text-[var(--text-secondary)]">
+        <Card className="overflow-hidden">
+          <Table>
+            <TableHeader>
               {table.getHeaderGroups().map((hg) => (
-                <tr key={hg.id}>
+                <TableRow key={hg.id} className="hover:bg-transparent">
                   {hg.headers.map((header) => (
-                    <th
+                    <TableHead
                       key={header.id}
-                      className={`px-4 py-2.5 font-medium ${header.id === "actions" ? "text-right" : ""}`}
+                      className={header.id === "actions" ? "text-right" : ""}
                     >
                       {flexRender(header.column.columnDef.header, header.getContext())}
-                    </th>
+                    </TableHead>
                   ))}
-                </tr>
+                </TableRow>
               ))}
-            </thead>
-            <tbody className="divide-y divide-[var(--border-subtle)]">
+            </TableHeader>
+            <TableBody>
               {table.getRowModel().rows.map((row) => (
-                <tr key={row.id} className="hover:bg-[var(--bg-canvas)]">
+                <TableRow key={row.id}>
                   {row.getVisibleCells().map((cell) => (
-                    <td key={cell.id} className="px-4 py-3">
+                    <TableCell key={cell.id}>
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </td>
+                    </TableCell>
                   ))}
-                </tr>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </TableBody>
+          </Table>
+        </Card>
       ) : (
         <EmptyState
           title="No matching products"
@@ -297,7 +388,7 @@ function InventoryContent() {
           >
             Previous
           </Button>
-          <span className="text-xs font-mono-tabular text-[var(--text-secondary)]">Page {page}</span>
+          <span className="text-xs font-mono-tabular text-muted-foreground">Page {page}</span>
           <Button
             type="button"
             variant="outline"
@@ -312,63 +403,99 @@ function InventoryContent() {
 
       <Sheet
         open={Boolean(selectedProductId)}
-        onClose={() => setSelectedProductId(null)}
-        title={detail ? detail.name : "Product Stock Breakdown"}
-        subtitle={detail ? `${detail.sku} · ${formatIDR(detail.unit_price)}` : undefined}
+        onOpenChange={(open) => {
+          if (!open) setSelectedProductId(null);
+        }}
       >
-        {productDetailQuery.isLoading ? (
-          <div className="space-y-3">
-            <Skeleton className="h-12 w-full" />
-            <Skeleton className="h-12 w-full" />
-          </div>
-        ) : productDetailQuery.error ? (
-          <ErrorBanner error={productDetailQuery.error} />
-        ) : detail ? (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-[var(--text-secondary)]">Detail Cache Header</span>
-              <Badge tone={detailCache === "HIT" ? "emerald" : "amber"} mono>
-                X-Cache: {detailCache ?? "—"}
-              </Badge>
-            </div>
-            {detail.stocks.length > 0 ? (
-              <div className="divide-y divide-[var(--border-subtle)] rounded-lg border border-[var(--border-subtle)]">
-                {detail.stocks.map((st) => {
-                  const isLow = st.quantity <= st.min_threshold;
-                  return (
-                    <div
-                      key={st.warehouse_id}
-                      className="flex items-center justify-between px-4 py-3 text-sm"
-                    >
-                      <div>
-                        <p className="font-medium font-mono-tabular">
-                          {st.warehouse_code} · {st.warehouse_name}
-                        </p>
-                        <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                          Min threshold: {st.min_threshold} · Updated {formatDateTime(st.updated_at)}
+        <SheetContent>
+          <SheetHeader>
+            <SheetTitle>{detail ? detail.name : "Product Stock Breakdown"}</SheetTitle>
+            {detail ? (
+              <SheetDescription>
+                {detail.sku} · {formatIDR(detail.unit_price)}
+              </SheetDescription>
+            ) : null}
+          </SheetHeader>
+
+          <div className="flex-1 overflow-y-auto px-5 py-4">
+            {productDetailQuery.isLoading ? (
+              <div className="space-y-3">
+                <Skeleton className="h-12 w-full" />
+                <Skeleton className="h-12 w-full" />
+              </div>
+            ) : productDetailQuery.error ? (
+              <ErrorBanner error={productDetailQuery.error} />
+            ) : detail ? (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-muted-foreground">Detail Cache Header</span>
+                  <Badge tone={detailCache === "HIT" ? "emerald" : "amber"} mono>
+                    X-Cache: {detailCache ?? "—"}
+                  </Badge>
+                </div>
+
+                {detail.stocks.length > 0 ? (
+                  <div className="divide-y divide-border rounded-lg border border-border">
+                    {detail.stocks.map((st) => (
+                      <div key={st.warehouse_id} className="space-y-2 px-4 py-3 text-sm">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="font-medium font-mono-tabular">
+                            {st.warehouse_code} · {st.warehouse_name}
+                          </p>
+                          <Badge
+                            tone={
+                              st.quantity === 0
+                                ? "rose"
+                                : st.quantity <= st.min_threshold
+                                  ? "amber"
+                                  : "emerald"
+                            }
+                            mono
+                          >
+                            {st.quantity === 0
+                              ? "out of stock"
+                              : st.quantity <= st.min_threshold
+                                ? "low stock"
+                                : "healthy"}
+                          </Badge>
+                        </div>
+                        <StockHealthBar quantity={st.quantity} minThreshold={st.min_threshold} />
+                        <p className="text-[11px] font-mono-tabular text-muted-foreground">
+                          Updated {formatDateTime(st.updated_at)}
                         </p>
                       </div>
-                      <Badge tone={st.quantity === 0 ? "rose" : isLow ? "amber" : "emerald"} mono>
-                        qty: {st.quantity}
-                      </Badge>
-                    </div>
-                  );
-                })}
+                    ))}
+                  </div>
+                ) : (
+                  <EmptyState
+                    title="No warehouse stock entries yet"
+                    description="Use Adjust Stock (admin) to seed or top up stock for a specific warehouse."
+                  />
+                )}
+
+                {isAdmin ? (
+                  <Button
+                    type="button"
+                    className="w-full"
+                    variant="outline"
+                    onClick={() => {
+                      setAdjustProduct(detail);
+                    }}
+                  >
+                    <SlidersHorizontal className="h-3.5 w-3.5" />
+                    <span>Adjust Stock for {detail.sku}</span>
+                  </Button>
+                ) : null}
               </div>
-            ) : (
-              <EmptyState
-                title="No warehouse stock entries yet"
-                description="Use Adjust Stock (admin) to seed or top up stock for a specific warehouse."
-              />
-            )}
+            ) : null}
           </div>
-        ) : null}
+        </SheetContent>
       </Sheet>
 
       <CreateProductDialog
         open={createOpen}
         token={token ?? ""}
-        onClose={() => setCreateOpen(false)}
+        onOpenChange={setCreateOpen}
         onSuccess={() => {
           setCreateOpen(false);
           invalidateInventory();
@@ -402,12 +529,12 @@ function InventoryContent() {
 function CreateProductDialog({
   open,
   token,
-  onClose,
+  onOpenChange,
   onSuccess,
 }: {
   open: boolean;
   token: string;
-  onClose: () => void;
+  onOpenChange: (open: boolean) => void;
   onSuccess: () => void;
 }) {
   const [apiError, setApiError] = useState<unknown>(null);
@@ -433,54 +560,74 @@ function CreateProductDialog({
   });
 
   return (
-    <Dialog open={open} onClose={onClose} title="Create Product SKU">
-      {apiError ? (
-        <div className="mb-3">
-          <ErrorBanner error={apiError} />
-        </div>
-      ) : null}
-      <form
-        onSubmit={handleSubmit((vals) => {
-          setApiError(null);
-          mutation.mutate(vals);
-        })}
-        className="space-y-3"
-      >
-        <div>
-          <label className="block text-xs font-medium">SKU</label>
-          <Input className="mt-1 font-mono-tabular" placeholder="SKU-SSD-009" {...register("sku")} />
-          {errors.sku ? <p className="mt-1 text-xs text-rose-600">{errors.sku.message}</p> : null}
-        </div>
-        <div>
-          <label className="block text-xs font-medium">Product Name</label>
-          <Input className="mt-1" placeholder="NVMe Gen4 Enterprise SSD 2TB" {...register("name")} />
-          {errors.name ? <p className="mt-1 text-xs text-rose-600">{errors.name.message}</p> : null}
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs font-medium">Category</label>
-            <Input className="mt-1" {...register("category")} />
-            {errors.category ? (
-              <p className="mt-1 text-xs text-rose-600">{errors.category.message}</p>
-            ) : null}
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Create Product SKU</DialogTitle>
+          <DialogDescription>
+            Creates a new active SKU in PostgreSQL and invalidates Redis catalog cache.
+          </DialogDescription>
+        </DialogHeader>
+
+        {apiError ? <ErrorBanner error={apiError} /> : null}
+
+        <form
+          onSubmit={handleSubmit((vals) => {
+            setApiError(null);
+            mutation.mutate(vals);
+          })}
+          className="space-y-3"
+        >
+          <div className="space-y-1.5">
+            <Label htmlFor="create-sku">SKU</Label>
+            <Input
+              id="create-sku"
+              className="font-mono-tabular"
+              placeholder="SKU-SSD-009"
+              {...register("sku")}
+            />
+            {errors.sku ? <p className="text-xs text-rose-600">{errors.sku.message}</p> : null}
           </div>
-          <div>
-            <label className="block text-xs font-medium">Unit Price (IDR)</label>
-            <Input type="number" className="mt-1 font-mono-tabular" {...register("unit_price")} />
-            {errors.unit_price ? (
-              <p className="mt-1 text-xs text-rose-600">{errors.unit_price.message}</p>
-            ) : null}
+          <div className="space-y-1.5">
+            <Label htmlFor="create-name">Product Name</Label>
+            <Input
+              id="create-name"
+              placeholder="NVMe Gen4 Enterprise SSD 2TB"
+              {...register("name")}
+            />
+            {errors.name ? <p className="text-xs text-rose-600">{errors.name.message}</p> : null}
           </div>
-        </div>
-        <div className="flex justify-end gap-2 pt-2">
-          <Button type="button" variant="outline" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button type="submit" loading={mutation.isPending}>
-            Create Product
-          </Button>
-        </div>
-      </form>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="create-cat">Category</Label>
+              <Input id="create-cat" {...register("category")} />
+              {errors.category ? (
+                <p className="text-xs text-rose-600">{errors.category.message}</p>
+              ) : null}
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="create-price">Unit Price (IDR)</Label>
+              <Input
+                id="create-price"
+                type="number"
+                className="font-mono-tabular"
+                {...register("unit_price")}
+              />
+              {errors.unit_price ? (
+                <p className="text-xs text-rose-600">{errors.unit_price.message}</p>
+              ) : null}
+            </div>
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" loading={mutation.isPending}>
+              Create Product
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
     </Dialog>
   );
 }
@@ -530,49 +677,58 @@ function EditProductDialog({
   return (
     <Dialog
       open={Boolean(product)}
-      onClose={onClose}
-      title={product ? `Edit ${product.sku}` : "Edit Product"}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
     >
-      {apiError ? (
-        <div className="mb-3">
-          <ErrorBanner error={apiError} />
-        </div>
-      ) : null}
-      <form
-        onSubmit={handleSubmit((vals) => {
-          setApiError(null);
-          mutation.mutate(vals);
-        })}
-        className="space-y-3"
-      >
-        <div>
-          <label className="block text-xs font-medium">Product Name</label>
-          <Input className="mt-1" {...register("name")} />
-          {errors.name ? <p className="mt-1 text-xs text-rose-600">{errors.name.message}</p> : null}
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs font-medium">Category</label>
-            <Input className="mt-1" {...register("category")} />
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{product ? `Edit ${product.sku}` : "Edit Product"}</DialogTitle>
+        </DialogHeader>
+
+        {apiError ? <ErrorBanner error={apiError} /> : null}
+
+        <form
+          onSubmit={handleSubmit((vals) => {
+            setApiError(null);
+            mutation.mutate(vals);
+          })}
+          className="space-y-3"
+        >
+          <div className="space-y-1.5">
+            <Label htmlFor="edit-name">Product Name</Label>
+            <Input id="edit-name" {...register("name")} />
+            {errors.name ? <p className="text-xs text-rose-600">{errors.name.message}</p> : null}
           </div>
-          <div>
-            <label className="block text-xs font-medium">Unit Price (IDR)</label>
-            <Input type="number" className="mt-1 font-mono-tabular" {...register("unit_price")} />
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="edit-cat">Category</Label>
+              <Input id="edit-cat" {...register("category")} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="edit-price">Unit Price (IDR)</Label>
+              <Input
+                id="edit-price"
+                type="number"
+                className="font-mono-tabular"
+                {...register("unit_price")}
+              />
+            </div>
           </div>
-        </div>
-        <label className="flex items-center gap-2 text-xs font-medium">
-          <input type="checkbox" className="rounded" {...register("is_active")} />
-          <span>Active SKU</span>
-        </label>
-        <div className="flex justify-end gap-2 pt-2">
-          <Button type="button" variant="outline" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button type="submit" loading={mutation.isPending}>
-            Save Changes
-          </Button>
-        </div>
-      </form>
+          <label className="flex items-center gap-2 text-xs font-medium">
+            <input type="checkbox" className="rounded" {...register("is_active")} />
+            <span>Active SKU</span>
+          </label>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button type="submit" loading={mutation.isPending}>
+              Save Changes
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
     </Dialog>
   );
 }
@@ -585,13 +741,14 @@ function AdjustStockDialog({
   onSuccess,
 }: {
   product: Product | null;
-  warehouses: { id: string; code: string; name: string }[];
+  warehouses: Warehouse[];
   token: string;
   onClose: () => void;
   onSuccess: (productId: string) => void;
 }) {
   const [apiError, setApiError] = useState<unknown>(null);
   const {
+    control,
     register,
     handleSubmit,
     reset,
@@ -622,91 +779,102 @@ function AdjustStockDialog({
     onError: (err) => setApiError(err),
   });
 
+  const warehouseOptions = warehouses.map((w) => ({
+    value: w.id,
+    label: w.code,
+    sublabel: w.name,
+    meta: w.city,
+  }));
+
   return (
     <Dialog
       open={Boolean(product)}
-      onClose={onClose}
-      title={product ? `Adjust Stock — ${product.sku}` : "Adjust Stock"}
-      description="Writes an immutable entry to stock_mutations and publishes stock.mutated to Redis Streams."
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
     >
-      {apiError ? (
-        <div className="mb-3">
-          <ErrorBanner error={apiError} />
-        </div>
-      ) : null}
-      <form
-        onSubmit={handleSubmit((vals) => {
-          setApiError(null);
-          mutation.mutate(vals);
-        })}
-        className="space-y-3"
-      >
-        <input type="hidden" {...register("product_id")} />
-        <div>
-          <label htmlFor="adjust-warehouse" className="block text-xs font-medium">
-            Warehouse
-          </label>
-          <Select id="adjust-warehouse" className="mt-1" {...register("warehouse_id")}>
-            {warehouses.map((w) => (
-              <option key={w.id} value={w.id}>
-                {w.code} — {w.name}
-              </option>
-            ))}
-          </Select>
-          {errors.warehouse_id ? (
-            <p className="mt-1 text-xs text-rose-600">{errors.warehouse_id.message}</p>
-          ) : null}
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label htmlFor="adjust-delta" className="block text-xs font-medium">
-              Delta (+ restock / - deduct)
-            </label>
-            <Input
-              id="adjust-delta"
-              type="number"
-              className="mt-1 font-mono-tabular"
-              {...register("delta")}
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{product ? `Adjust Stock — ${product.sku}` : "Adjust Stock"}</DialogTitle>
+          <DialogDescription>
+            Writes an immutable entry to stock_mutations and publishes stock.mutated to Redis
+            Streams.
+          </DialogDescription>
+        </DialogHeader>
+
+        {apiError ? <ErrorBanner error={apiError} /> : null}
+
+        <form
+          onSubmit={handleSubmit((vals) => {
+            setApiError(null);
+            mutation.mutate(vals);
+          })}
+          className="space-y-3"
+        >
+          <input type="hidden" {...register("product_id")} />
+          <div className="space-y-1.5">
+            <Label htmlFor="adjust-warehouse">Warehouse</Label>
+            <Controller
+              control={control}
+              name="warehouse_id"
+              render={({ field }) => (
+                <SearchableCombobox
+                  id="adjust-warehouse"
+                  ariaLabel="Warehouse"
+                  value={field.value}
+                  onChange={field.onChange}
+                  options={warehouseOptions}
+                  placeholder="Select warehouse..."
+                  searchPlaceholder="Search warehouse code or city..."
+                />
+              )}
             />
-            {errors.delta ? (
-              <p className="mt-1 text-xs text-rose-600">{errors.delta.message}</p>
+            {errors.warehouse_id ? (
+              <p className="text-xs text-rose-600">{errors.warehouse_id.message}</p>
             ) : null}
           </div>
-          <div>
-            <label htmlFor="adjust-min" className="block text-xs font-medium">
-              Min Threshold (optional)
-            </label>
-            <Input
-              id="adjust-min"
-              type="number"
-              className="mt-1 font-mono-tabular"
-              {...register("min_threshold", {
-                setValueAs: (v) => (v === "" || v === undefined ? undefined : Number(v)),
-              })}
-            />
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="adjust-delta">Delta (+ restock / - deduct)</Label>
+              <Input
+                id="adjust-delta"
+                type="number"
+                className="font-mono-tabular"
+                {...register("delta")}
+              />
+              {errors.delta ? <p className="text-xs text-rose-600">{errors.delta.message}</p> : null}
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="adjust-min">Min Threshold (optional)</Label>
+              <Input
+                id="adjust-min"
+                type="number"
+                className="font-mono-tabular"
+                {...register("min_threshold", {
+                  setValueAs: (v) => (v === "" || v === undefined ? undefined : Number(v)),
+                })}
+              />
+            </div>
           </div>
-        </div>
-        <div>
-          <label htmlFor="adjust-note" className="block text-xs font-medium">
-            Audit Note
-          </label>
-          <Input
-            id="adjust-note"
-            className="mt-1"
-            placeholder="Inbound vendor restock batch #42"
-            {...register("note")}
-          />
-          {errors.note ? <p className="mt-1 text-xs text-rose-600">{errors.note.message}</p> : null}
-        </div>
-        <div className="flex justify-end gap-2 pt-2">
-          <Button type="button" variant="outline" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button type="submit" loading={mutation.isPending}>
-            Apply Adjustment
-          </Button>
-        </div>
-      </form>
+          <div className="space-y-1.5">
+            <Label htmlFor="adjust-note">Audit Note</Label>
+            <Input
+              id="adjust-note"
+              placeholder="Inbound vendor restock batch #42"
+              {...register("note")}
+            />
+            {errors.note ? <p className="text-xs text-rose-600">{errors.note.message}</p> : null}
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button type="submit" loading={mutation.isPending}>
+              Apply Adjustment
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
     </Dialog>
   );
 }

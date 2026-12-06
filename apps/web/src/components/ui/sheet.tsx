@@ -1,59 +1,95 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import * as SheetPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
+import {
+  forwardRef,
+  type ComponentPropsWithoutRef,
+  type ElementRef,
+  type HTMLAttributes,
+} from "react";
+import { cn } from "@/lib/utils";
 
-interface SheetProps {
-  open: boolean;
-  onClose: () => void;
-  title: string;
-  subtitle?: string;
-  children: ReactNode;
+export const Sheet = SheetPrimitive.Root;
+export const SheetTrigger = SheetPrimitive.Trigger;
+export const SheetClose = SheetPrimitive.Close;
+export const SheetPortal = SheetPrimitive.Portal;
+
+export const SheetOverlay = forwardRef<
+  ElementRef<typeof SheetPrimitive.Overlay>,
+  ComponentPropsWithoutRef<typeof SheetPrimitive.Overlay>
+>(({ className, ...props }, ref) => (
+  <SheetPrimitive.Overlay
+    ref={ref}
+    className={cn("fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-[1px]", className)}
+    {...props}
+  />
+));
+SheetOverlay.displayName = SheetPrimitive.Overlay.displayName;
+
+export interface SheetContentProps
+  extends ComponentPropsWithoutRef<typeof SheetPrimitive.Content> {
+  side?: "left" | "right";
 }
 
-export function Sheet({ open, onClose, title, subtitle, children }: SheetProps) {
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+export const SheetContent = forwardRef<
+  ElementRef<typeof SheetPrimitive.Content>,
+  SheetContentProps
+>(({ side = "right", className, children, ...props }, ref) => (
+  <SheetPortal>
+    <SheetOverlay />
+    <SheetPrimitive.Content
+      ref={ref}
+      className={cn(
+        "fixed inset-y-0 z-50 flex h-full flex-col bg-card text-card-foreground shadow-xl transition duration-200",
+        side === "right"
+          ? "right-0 w-full max-w-xl border-l border-border"
+          : "left-0 w-72 border-r border-border",
+        className,
+      )}
+      {...props}
+    >
+      {children}
+      <SheetPrimitive.Close
+        aria-label="Close panel"
+        className="absolute top-4 right-4 rounded-sm p-1 text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
+      >
+        <X className="h-4 w-4" />
+      </SheetPrimitive.Close>
+    </SheetPrimitive.Content>
+  </SheetPortal>
+));
+SheetContent.displayName = SheetPrimitive.Content.displayName;
 
-  if (!open) return null;
-
+export function SheetHeader({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-slate-950/35"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="sheet-title"
-    >
-      <div className="fixed inset-0" onClick={onClose} aria-hidden="true" />
-      <aside className="relative z-10 flex h-full w-full max-w-xl flex-col border-l border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-xl">
-        <div className="flex items-start justify-between gap-4 border-b border-[var(--border-subtle)] px-5 py-4">
-          <div>
-            <h2 id="sheet-title" className="text-base font-semibold text-[var(--text-primary)]">
-              {title}
-            </h2>
-            {subtitle ? (
-              <p className="mt-0.5 text-xs text-[var(--text-secondary)] font-mono-tabular">
-                {subtitle}
-              </p>
-            ) : null}
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close drawer"
-            className="rounded p-1 text-[var(--text-secondary)] hover:bg-[var(--bg-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-        <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
-      </aside>
-    </div>
+      className={cn("flex flex-col space-y-1 border-b border-border px-5 py-4 pr-10", className)}
+      {...props}
+    />
   );
 }
+
+export const SheetTitle = forwardRef<
+  ElementRef<typeof SheetPrimitive.Title>,
+  ComponentPropsWithoutRef<typeof SheetPrimitive.Title>
+>(({ className, ...props }, ref) => (
+  <SheetPrimitive.Title
+    ref={ref}
+    className={cn("text-base font-semibold leading-none tracking-tight", className)}
+    {...props}
+  />
+));
+SheetTitle.displayName = SheetPrimitive.Title.displayName;
+
+export const SheetDescription = forwardRef<
+  ElementRef<typeof SheetPrimitive.Description>,
+  ComponentPropsWithoutRef<typeof SheetPrimitive.Description>
+>(({ className, ...props }, ref) => (
+  <SheetPrimitive.Description
+    ref={ref}
+    className={cn("text-xs text-muted-foreground font-mono-tabular", className)}
+    {...props}
+  />
+));
+SheetDescription.displayName = SheetPrimitive.Description.displayName;

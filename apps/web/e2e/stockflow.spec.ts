@@ -9,16 +9,18 @@ test.describe("StockFlow Console E2E (Live Go + Python Backends)", () => {
     await page.getByRole("button", { name: /^Sign in$/i }).click();
 
     await expect(page.getByRole("heading", { name: "Command Center" })).toBeVisible();
-    await expect(page.getByText("ready").first()).toBeVisible({ timeout: 10_000 });
-    await page.screenshot({ path: "/tmp/stockflow-web-overview.png", fullPage: true });
+    await expect(page.getByText("Go: ready")).toBeVisible({ timeout: 10_000 });
+    await page.screenshot({ path: "/tmp/stockflow-wms-overview.png", fullPage: true });
 
     await page.getByRole("link", { name: /Inventory & Cache/i }).click();
     await expect(page.getByRole("heading", { name: "Inventory Catalog" })).toBeVisible();
     await expect(page.getByText(/X-Cache: (HIT|MISS)/)).toBeVisible({ timeout: 10_000 });
     await expect(page.getByRole("button", { name: /New Product/i })).toBeVisible();
+    await page.screenshot({ path: "/tmp/stockflow-wms-inventory.png", fullPage: true });
 
     // Verify staff role hides Admin mutation controls
-    await page.getByRole("button", { name: /Sign out/i }).click();
+    await page.getByRole("button", { name: /Account menu/i }).click();
+    await page.getByRole("menuitem", { name: /Sign out/i }).click();
     await expect(page.getByRole("heading", { name: /Sign in to StockFlow Console/i })).toBeVisible();
 
     await page.getByRole("button", { name: /Fill Staff Demo/i }).click();
@@ -30,7 +32,7 @@ test.describe("StockFlow Console E2E (Live Go + Python Backends)", () => {
     await expect(page.getByRole("button", { name: /New Product/i })).toHaveCount(0);
   });
 
-  test("Order checkout and Idempotency-Key replay return identical order_number", async ({
+  test("Order checkout via SearchableCombobox and Idempotency-Key replay return identical order_number", async ({
     page,
   }) => {
     await page.goto("/login");
@@ -40,8 +42,11 @@ test.describe("StockFlow Console E2E (Live Go + Python Backends)", () => {
     await page.getByRole("link", { name: /Orders & Idempotency/i }).click();
     await expect(page.getByRole("heading", { name: /Orders & Idempotent Checkout/i })).toBeVisible();
 
-    const prodSelect = page.locator("#item-prod-0");
-    await expect(prodSelect).toBeVisible({ timeout: 10_000 });
+    const prodCombobox = page.locator("#item-prod-0");
+    await expect(prodCombobox).toBeVisible({ timeout: 10_000 });
+    await prodCombobox.click();
+    await page.getByPlaceholder(/Search SKU or product name/i).fill("SKU-MON-002");
+    await page.getByRole("option", { name: /SKU-MON-002/i }).click();
 
     await page.getByRole("button", { name: /Confirm Order Checkout/i }).click();
     const callout = page.getByTestId("order-confirmation-callout");
@@ -56,10 +61,12 @@ test.describe("StockFlow Console E2E (Live Go + Python Backends)", () => {
     await expect(callout).toContainText("Idempotent Replay Verified:");
     await expect(callout).toContainText(firstOrderNum);
 
-    await page.screenshot({ path: "/tmp/stockflow-web-orders.png", fullPage: true });
+    await page.screenshot({ path: "/tmp/stockflow-wms-orders.png", fullPage: true });
   });
 
-  test("Analytics forecast and authenticated CSV/PDF exports succeed", async ({ page }) => {
+  test("Analytics forecast, chart hydration, and authenticated CSV/PDF exports succeed", async ({
+    page,
+  }) => {
     await page.goto("/login");
     await page.getByRole("button", { name: /Fill Admin Demo/i }).click();
     await page.getByRole("button", { name: /^Sign in$/i }).click();
@@ -69,6 +76,8 @@ test.describe("StockFlow Console E2E (Live Go + Python Backends)", () => {
       page.getByRole("heading", { name: /Demand Forecast & Anomaly Detection/i }),
     ).toBeVisible();
     await expect(page.getByText(/Demand Forecast Matrix/i)).toBeVisible();
+    await expect(page.locator(".recharts-wrapper svg").first()).toBeVisible({ timeout: 10_000 });
+    await page.screenshot({ path: "/tmp/stockflow-wms-analytics.png", fullPage: true });
 
     await page.getByRole("link", { name: /Alerts & Reports/i }).click();
     await expect(

@@ -36,7 +36,8 @@ describe("Warehouses & Stock Transfers", () => {
       </QueryClientProvider>,
     );
 
-    await user.selectOptions(screen.getByLabelText(/Destination Warehouse/i), "w-1");
+    await user.click(screen.getByRole("combobox", { name: /Destination Warehouse/i }));
+    await user.click(await screen.findByRole("option", { name: /WH-JKT/i }));
     await user.type(screen.getByLabelText(/Transfer Note/i), "Same hub check");
     await user.click(screen.getByRole("button", { name: /Execute Transfer/i }));
 
@@ -54,7 +55,8 @@ describe("Warehouses & Stock Transfers", () => {
       }),
     );
 
-    await user.selectOptions(screen.getByLabelText(/Destination Warehouse/i), "w-2");
+    await user.click(screen.getByRole("combobox", { name: /Destination Warehouse/i }));
+    await user.click(await screen.findByRole("option", { name: /WH-SBY/i }));
     await user.click(screen.getByRole("button", { name: /Execute Transfer/i }));
 
     await waitFor(() => {

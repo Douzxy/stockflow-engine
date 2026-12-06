@@ -7,15 +7,32 @@ import { toast } from "sonner";
 import { AppShell } from "@/components/layout/app-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorBanner } from "@/components/ui/error-banner";
-import { Select } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { StockHealthBar } from "@/components/wms/stock-health-bar";
 import { useAuth } from "@/contexts/auth-context";
 import { analyticsApi } from "@/lib/api/analytics-api";
 import { orderApi } from "@/lib/api/order-api";
 import { triggerAuthenticatedReportDownload } from "@/lib/download";
-import { cn, formatDateTime } from "@/lib/format";
+import { formatDateTime } from "@/lib/format";
 
 type AlertTab = "all" | "open" | "resolved";
 
@@ -23,7 +40,7 @@ function AlertsContent() {
   const { token, isAdmin } = useAuth();
   const queryClient = useQueryClient();
   const [statusTab, setStatusTab] = useState<AlertTab>("all");
-  const [warehouseId, setWarehouseId] = useState("");
+  const [warehouseId, setWarehouseId] = useState("all");
   const [downloading, setDownloading] = useState<"csv" | "pdf" | null>(null);
   const [exportError, setExportError] = useState<unknown>(null);
 
@@ -38,7 +55,7 @@ function AlertsContent() {
     queryFn: () =>
       analyticsApi.listAlerts(token!, {
         status: statusTab === "all" ? undefined : statusTab,
-        warehouse_id: warehouseId || undefined,
+        warehouse_id: warehouseId === "all" ? undefined : warehouseId,
       }),
     enabled: Boolean(token),
   });
@@ -59,7 +76,11 @@ function AlertsContent() {
     setExportError(null);
     setDownloading(format);
     try {
-      await triggerAuthenticatedReportDownload(token, format, warehouseId || undefined);
+      await triggerAuthenticatedReportDownload(
+        token,
+        format,
+        warehouseId === "all" ? undefined : warehouseId,
+      );
       toast.success(`Downloaded stock-summary.${format}`);
     } catch (err) {
       setExportError(err);
@@ -73,14 +94,14 @@ function AlertsContent() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
+          <h1 className="text-xl font-semibold tracking-tight text-foreground">
             Low-Stock Alerts & Operational Reports
           </h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Redis Streams alert inbox (`analytics-workers`) and authenticated CSV / PDF inventory
-            exports.
+          <p className="mt-1 text-sm text-muted-foreground">
+            Redis Streams alert inbox (<code className="font-mono-tabular">analytics-workers</code>)
+            and authenticated CSV / PDF inventory exports.
           </p>
         </div>
 
@@ -112,87 +133,77 @@ function AlertsContent() {
       {alertsQuery.error ? <ErrorBanner error={alertsQuery.error} /> : null}
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div
-          className="inline-flex rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5"
-          role="tablist"
-          aria-label="Filter alerts by status"
+        <Tabs
+          value={statusTab}
+          onValueChange={(val) => setStatusTab(val as AlertTab)}
         >
-          {(["all", "open", "resolved"] as const).map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              role="tab"
-              aria-selected={statusTab === tab}
-              onClick={() => setStatusTab(tab)}
-              className={cn(
-                "rounded px-3 py-1.5 text-xs font-medium capitalize transition-colors cursor-pointer",
-                statusTab === tab
-                  ? "bg-indigo-600 text-white"
-                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
-              )}
-            >
-              {tab}
-            </button>
-          ))}
-        </div>
+          <TabsList aria-label="Filter alerts by status">
+            <TabsTrigger value="all">All</TabsTrigger>
+            <TabsTrigger value="open">Open</TabsTrigger>
+            <TabsTrigger value="resolved">Resolved</TabsTrigger>
+          </TabsList>
+        </Tabs>
 
-        <Select
-          aria-label="Filter alerts and reports by warehouse"
-          value={warehouseId}
-          onChange={(e) => setWarehouseId(e.target.value)}
-          className="w-56"
-        >
-          <option value="">All Warehouses</option>
-          {warehouses.map((w) => (
-            <option key={w.id} value={w.id}>
-              {w.code} — {w.name}
-            </option>
-          ))}
+        <Select value={warehouseId} onValueChange={setWarehouseId}>
+          <SelectTrigger aria-label="Filter alerts and reports by warehouse" className="w-56">
+            <SelectValue placeholder="All Warehouses" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Warehouses</SelectItem>
+            {warehouses.map((w) => (
+              <SelectItem key={w.id} value={w.id}>
+                {w.code} — {w.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
         </Select>
       </div>
 
       {alertsQuery.isLoading ? (
-        <div className="space-y-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+        <Card className="space-y-2 p-4">
           <Skeleton className="h-10 w-full" />
           <Skeleton className="h-10 w-full" />
-        </div>
+        </Card>
       ) : alerts.length > 0 ? (
-        <div className="overflow-x-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-[var(--border-subtle)] bg-[var(--bg-muted)] text-xs text-[var(--text-secondary)]">
-              <tr>
-                <th className="px-4 py-2.5 font-medium">SKU · Hub</th>
-                <th className="px-4 py-2.5 font-medium">Status</th>
-                <th className="px-4 py-2.5 font-medium text-right">Stock / Threshold</th>
-                <th className="px-4 py-2.5 font-medium text-right">Triggered</th>
-                {isAdmin ? <th className="px-4 py-2.5 font-medium text-right">Action</th> : null}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--border-subtle)]">
+        <Card className="overflow-hidden">
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>SKU · Hub</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Stock Health</TableHead>
+                <TableHead className="text-right">Triggered</TableHead>
+                {isAdmin ? <TableHead className="text-right">Action</TableHead> : null}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {alerts.map((alert) => (
-                <tr key={alert.id}>
-                  <td className="px-4 py-3">
+                <TableRow key={alert.id}>
+                  <TableCell>
                     <p className="font-mono-tabular font-medium">
                       {alert.sku ?? alert.product_id.slice(0, 8)}
                     </p>
-                    <p className="text-xs text-[var(--text-secondary)]">
+                    <p className="text-xs text-muted-foreground">
                       {alert.warehouse_code ?? alert.warehouse_id.slice(0, 8)}{" "}
                       {alert.product_name ? `· ${alert.product_name}` : ""}
                     </p>
-                  </td>
-                  <td className="px-4 py-3">
+                  </TableCell>
+                  <TableCell>
                     <Badge tone={alert.status === "open" ? "rose" : "emerald"} mono>
                       {alert.status}
                     </Badge>
-                  </td>
-                  <td className="px-4 py-3 text-right font-mono-tabular">
-                    {alert.current_quantity} / {alert.min_threshold}
-                  </td>
-                  <td className="px-4 py-3 text-right text-xs font-mono-tabular text-[var(--text-secondary)]">
+                  </TableCell>
+                  <TableCell>
+                    <StockHealthBar
+                      quantity={alert.current_quantity}
+                      minThreshold={alert.min_threshold}
+                    />
+                  </TableCell>
+                  <TableCell className="text-right text-xs font-mono-tabular text-muted-foreground">
                     {formatDateTime(alert.triggered_at)}
-                  </td>
+                  </TableCell>
                   {isAdmin ? (
-                    <td className="px-4 py-3 text-right">
+                    <TableCell className="text-right">
                       {alert.status === "open" ? (
                         <Button
                           type="button"
@@ -205,15 +216,15 @@ function AlertsContent() {
                           <span>Resolve</span>
                         </Button>
                       ) : (
-                        <span className="text-xs text-[var(--text-secondary)]">Resolved</span>
+                        <span className="text-xs text-muted-foreground">Resolved</span>
                       )}
-                    </td>
+                    </TableCell>
                   ) : null}
-                </tr>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </TableBody>
+          </Table>
+        </Card>
       ) : (
         <EmptyState
           title="No alerts match this filter"

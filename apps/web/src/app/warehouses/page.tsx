@@ -9,11 +9,28 @@ import { toast } from "sonner";
 import { AppShell } from "@/components/layout/app-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
+import { Card } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorBanner } from "@/components/ui/error-banner";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { TransferPanel } from "@/components/warehouses/transfer-panel";
 import { useAuth } from "@/contexts/auth-context";
 import { orderApi } from "@/lib/api/order-api";
@@ -53,12 +70,12 @@ function WarehousesContent() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
+          <h1 className="text-xl font-semibold tracking-tight text-foreground">
             Warehouses & Transfers
           </h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+          <p className="mt-1 text-sm text-muted-foreground">
             Active fulfillment hubs and atomic inter-warehouse stock rebalancing.
           </p>
         </div>
@@ -74,41 +91,41 @@ function WarehousesContent() {
       {warehousesQuery.error ? <ErrorBanner error={warehousesQuery.error} /> : null}
 
       {warehousesQuery.isLoading ? (
-        <div className="space-y-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+        <Card className="space-y-2 p-4">
           <Skeleton className="h-10 w-full" />
           <Skeleton className="h-10 w-full" />
-        </div>
+        </Card>
       ) : warehouses.length > 0 ? (
-        <div className="overflow-x-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-[var(--border-subtle)] bg-[var(--bg-muted)] text-xs text-[var(--text-secondary)]">
-              <tr>
-                <th className="px-4 py-2.5 font-medium">Code</th>
-                <th className="px-4 py-2.5 font-medium">Hub Name</th>
-                <th className="px-4 py-2.5 font-medium">City</th>
-                <th className="px-4 py-2.5 font-medium">Status</th>
-                <th className="px-4 py-2.5 font-medium text-right">Created</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--border-subtle)]">
+        <Card className="overflow-hidden">
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>Code</TableHead>
+                <TableHead>Hub Name</TableHead>
+                <TableHead>City</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Created</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {warehouses.map((w) => (
-                <tr key={w.id}>
-                  <td className="px-4 py-3 font-mono-tabular font-medium">{w.code}</td>
-                  <td className="px-4 py-3 font-medium">{w.name}</td>
-                  <td className="px-4 py-3 text-[var(--text-secondary)]">{w.city}</td>
-                  <td className="px-4 py-3">
+                <TableRow key={w.id}>
+                  <TableCell className="font-mono-tabular font-medium">{w.code}</TableCell>
+                  <TableCell className="font-medium">{w.name}</TableCell>
+                  <TableCell className="text-muted-foreground">{w.city}</TableCell>
+                  <TableCell>
                     <Badge tone={w.is_active ? "emerald" : "neutral"} mono>
                       {w.is_active ? "active" : "inactive"}
                     </Badge>
-                  </td>
-                  <td className="px-4 py-3 text-right text-xs font-mono-tabular text-[var(--text-secondary)]">
+                  </TableCell>
+                  <TableCell className="text-right text-xs font-mono-tabular text-muted-foreground">
                     {formatDateTime(w.created_at)}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </TableBody>
+          </Table>
+        </Card>
       ) : (
         <EmptyState
           title="No active warehouses"
@@ -128,7 +145,7 @@ function WarehousesContent() {
       <CreateWarehouseDialog
         open={createOpen}
         token={token ?? ""}
-        onClose={() => setCreateOpen(false)}
+        onOpenChange={setCreateOpen}
         onSuccess={() => {
           setCreateOpen(false);
           handleRefreshAll();
@@ -141,12 +158,12 @@ function WarehousesContent() {
 function CreateWarehouseDialog({
   open,
   token,
-  onClose,
+  onOpenChange,
   onSuccess,
 }: {
   open: boolean;
   token: string;
-  onClose: () => void;
+  onOpenChange: (open: boolean) => void;
   onSuccess: () => void;
 }) {
   const [apiError, setApiError] = useState<unknown>(null);
@@ -172,43 +189,58 @@ function CreateWarehouseDialog({
   });
 
   return (
-    <Dialog open={open} onClose={onClose} title="Create Warehouse">
-      {apiError ? (
-        <div className="mb-3">
-          <ErrorBanner error={apiError} />
-        </div>
-      ) : null}
-      <form
-        onSubmit={handleSubmit((vals) => {
-          setApiError(null);
-          mutation.mutate(vals);
-        })}
-        className="space-y-3"
-      >
-        <div>
-          <label className="block text-xs font-medium">Hub Code</label>
-          <Input className="mt-1 font-mono-tabular" placeholder="WH-BDG" {...register("code")} />
-          {errors.code ? <p className="mt-1 text-xs text-rose-600">{errors.code.message}</p> : null}
-        </div>
-        <div>
-          <label className="block text-xs font-medium">Warehouse Name</label>
-          <Input className="mt-1" placeholder="Bandung Fulfillment Center" {...register("name")} />
-          {errors.name ? <p className="mt-1 text-xs text-rose-600">{errors.name.message}</p> : null}
-        </div>
-        <div>
-          <label className="block text-xs font-medium">City</label>
-          <Input className="mt-1" placeholder="Bandung" {...register("city")} />
-          {errors.city ? <p className="mt-1 text-xs text-rose-600">{errors.city.message}</p> : null}
-        </div>
-        <div className="flex justify-end gap-2 pt-2">
-          <Button type="button" variant="outline" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button type="submit" loading={mutation.isPending}>
-            Create Warehouse
-          </Button>
-        </div>
-      </form>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Create Warehouse</DialogTitle>
+          <DialogDescription>
+            Register a new regional hub for multi-warehouse inventory tracking and transfers.
+          </DialogDescription>
+        </DialogHeader>
+
+        {apiError ? <ErrorBanner error={apiError} /> : null}
+
+        <form
+          onSubmit={handleSubmit((vals) => {
+            setApiError(null);
+            mutation.mutate(vals);
+          })}
+          className="space-y-3"
+        >
+          <div className="space-y-1.5">
+            <Label htmlFor="wh-code">Hub Code</Label>
+            <Input
+              id="wh-code"
+              className="font-mono-tabular"
+              placeholder="WH-BDG"
+              {...register("code")}
+            />
+            {errors.code ? <p className="text-xs text-rose-600">{errors.code.message}</p> : null}
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="wh-name">Warehouse Name</Label>
+            <Input
+              id="wh-name"
+              placeholder="Bandung Fulfillment Center"
+              {...register("name")}
+            />
+            {errors.name ? <p className="text-xs text-rose-600">{errors.name.message}</p> : null}
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="wh-city">City</Label>
+            <Input id="wh-city" placeholder="Bandung" {...register("city")} />
+            {errors.city ? <p className="text-xs text-rose-600">{errors.city.message}</p> : null}
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" loading={mutation.isPending}>
+              Create Warehouse
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
     </Dialog>
   );
 }

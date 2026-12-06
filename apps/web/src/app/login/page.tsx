@@ -6,8 +6,18 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { ErrorBanner } from "@/components/ui/error-banner";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
 import { useAuth } from "@/contexts/auth-context";
 import { LoginInputSchema, type LoginInput } from "@/lib/schemas/inventory";
 
@@ -48,106 +58,99 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] px-4 py-10">
-      <div className="w-full max-w-md rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
-        <div className="flex items-center gap-2.5">
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded bg-indigo-600 text-xs font-mono-tabular text-white">
-            SF
-          </span>
-          <h1 className="text-lg font-semibold text-[var(--text-primary)]">
-            Sign in to StockFlow Console
-          </h1>
-        </div>
-        <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
-          Authenticate with your warehouse operator account to manage inventory, orders, and demand
-          forecasts.
-        </p>
-
-        {submitError ? (
-          <div className="mt-4">
-            <ErrorBanner error={submitError} />
+    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
+      <Card className="w-full max-w-md">
+        <CardHeader>
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-primary text-xs font-mono-tabular text-primary-foreground">
+              SF
+            </span>
+            <CardTitle className="text-lg">Sign in to StockFlow Console</CardTitle>
           </div>
-        ) : null}
+          <CardDescription>
+            Authenticate with your warehouse operator account to manage inventory, orders, and
+            demand forecasts.
+          </CardDescription>
+        </CardHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-4" noValidate>
-          <div>
-            <label htmlFor="email" className="block text-xs font-medium text-[var(--text-primary)]">
-              Work Email
-            </label>
-            <Input
-              id="email"
-              type="email"
-              autoComplete="email"
-              placeholder="admin@stockflow.dev"
-              className="mt-1"
-              {...register("email")}
-            />
-            {errors.email ? (
-              <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{errors.email.message}</p>
-            ) : null}
+        <CardContent className="space-y-5">
+          {submitError ? <ErrorBanner error={submitError} /> : null}
+
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+            <div className="space-y-1.5">
+              <Label htmlFor="email">Work Email</Label>
+              <Input
+                id="email"
+                type="email"
+                autoComplete="email"
+                placeholder="admin@stockflow.dev"
+                {...register("email")}
+              />
+              {errors.email ? (
+                <p className="text-xs text-rose-600 dark:text-rose-400">{errors.email.message}</p>
+              ) : null}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                autoComplete="current-password"
+                placeholder="••••••••"
+                {...register("password")}
+              />
+              {errors.password ? (
+                <p className="text-xs text-rose-600 dark:text-rose-400">
+                  {errors.password.message}
+                </p>
+              ) : null}
+            </div>
+
+            <Button type="submit" loading={isSubmitting} className="w-full">
+              Sign in
+            </Button>
+          </form>
+
+          <Separator />
+
+          <div className="rounded-md border border-border bg-background p-3">
+            <p className="text-xs font-medium text-muted-foreground">
+              Local seed demo credentials (RBAC preview)
+            </p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => fillDemo("admin@stockflow.dev", "admin123456")}
+              >
+                Fill Admin Demo
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => fillDemo("staff@stockflow.dev", "staff123456")}
+              >
+                Fill Staff Demo
+              </Button>
+            </div>
           </div>
+        </CardContent>
 
-          <div>
-            <label
-              htmlFor="password"
-              className="block text-xs font-medium text-[var(--text-primary)]"
+        <CardFooter className="justify-center">
+          <p className="text-xs text-muted-foreground">
+            Need a staff account?{" "}
+            <Link
+              href="/register"
+              className="font-medium text-primary hover:underline"
             >
-              Password
-            </label>
-            <Input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              placeholder="••••••••"
-              className="mt-1"
-              {...register("password")}
-            />
-            {errors.password ? (
-              <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
-                {errors.password.message}
-              </p>
-            ) : null}
-          </div>
-
-          <Button type="submit" loading={isSubmitting} className="w-full">
-            Sign in
-          </Button>
-        </form>
-
-        <div className="mt-5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
-          <p className="text-xs font-medium text-[var(--text-secondary)]">
-            Local seed demo credentials (RBAC preview)
+              Register staff access
+            </Link>
           </p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => fillDemo("admin@stockflow.dev", "admin123456")}
-            >
-              Fill Admin Demo
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => fillDemo("staff@stockflow.dev", "staff123456")}
-            >
-              Fill Staff Demo
-            </Button>
-          </div>
-        </div>
-
-        <p className="mt-5 text-center text-xs text-[var(--text-secondary)]">
-          Need a staff account?{" "}
-          <Link
-            href="/register"
-            className="font-medium text-indigo-600 hover:underline dark:text-indigo-400"
-          >
-            Register staff access
-          </Link>
-        </p>
-      </div>
+        </CardFooter>
+      </Card>
     </main>
   );
 }

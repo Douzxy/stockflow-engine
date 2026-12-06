@@ -22,14 +22,21 @@ export function ForecastChart({ items }: { items: ForecastItem[] }) {
   return (
     <div className="h-72 w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={chartData} margin={{ top: 8, right: 12, left: 0, bottom: 8 }}>
+        <BarChart data={chartData} margin={{ top: 10, right: 16, left: 28, bottom: 16 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-          <XAxis dataKey="label" tick={{ fontSize: 11 }} interval={0} angle={-12} textAnchor="end" height={54} />
+          <XAxis
+            dataKey="label"
+            tick={{ fontSize: 11 }}
+            interval={0}
+            angle={-15}
+            textAnchor="end"
+            height={60}
+          />
           <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
           <Tooltip
             contentStyle={{
-              backgroundColor: "var(--bg-surface)",
-              borderColor: "var(--border-subtle)",
+              backgroundColor: "var(--card)",
+              borderColor: "var(--border)",
               borderRadius: "6px",
               fontSize: "12px",
             }}
@@ -39,12 +46,14 @@ export function ForecastChart({ items }: { items: ForecastItem[] }) {
             dataKey="current_quantity"
             name="Current Stock"
             fill="#4f46e5"
+            isAnimationActive={false}
             radius={[3, 3, 0, 0]}
           />
           <Bar
             dataKey="recommended_reorder_qty"
             name="Recommended Reorder"
             fill="#d97706"
+            isAnimationActive={false}
             radius={[3, 3, 0, 0]}
           />
         </BarChart>

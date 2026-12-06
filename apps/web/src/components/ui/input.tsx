@@ -1,13 +1,14 @@
 import { forwardRef, type InputHTMLAttributes } from "react";
-import { cn } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(
-  ({ className, ...props }, ref) => {
+  ({ className, type, ...props }, ref) => {
     return (
       <input
         ref={ref}
+        type={type}
         className={cn(
-          "h-9 w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-sm text-[var(--text-primary)] placeholder:text-slate-400 dark:placeholder:text-zinc-500 transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50",
+          "flex h-9 w-full rounded-md border border-input bg-card px-3 py-1 text-sm text-foreground shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50",
           className,
         )}
         {...props}
