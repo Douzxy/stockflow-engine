@@ -4,7 +4,7 @@
 - **Service / Area:** Frontend (`apps/web/`)
 - **Priority:** P0 (Blocker)
 - **Dependencies:** TICKET-007
-- **Status:** TODO
+- **Status:** DONE
 
 ---
 
@@ -42,10 +42,10 @@ Initialize `apps/web/` with Next.js 15 (App Router, TypeScript `strict: true`), 
 ---
 
 ## Acceptance Criteria
-- [ ] `apps/web` builds cleanly with `"strict": true` (`npx tsc --noEmit`).
-- [ ] `npm run lint` passes with zero warnings/errors.
-- [ ] `src/lib/api/` correctly parses `{ data, meta }`, `{ error }`, and extracts `X-Cache` & `X-Request-ID` headers in Vitest unit tests.
-- [ ] Zero hardcoded mock data or unrequested marketing components exist.
+- [x] `apps/web` builds cleanly with `"strict": true` (`npx tsc --noEmit`).
+- [x] `npm run lint` passes with zero warnings/errors.
+- [x] `src/lib/api/` correctly parses `{ data, meta }`, `{ error }`, and extracts `X-Cache` & `X-Request-ID` headers in Vitest unit tests.
+- [x] Zero hardcoded mock data or unrequested marketing components exist.
 
 ---
 

@@ -40,7 +40,7 @@ flowchart LR
 | [TICKET-006](./TICKET-006-py-forecasting-anomaly-and-reports.md) | Demand Forecasting, Anomaly Detection & CSV/PDF Reports | `analytics-service` | P1 | TICKET-005 | DONE |
 | [TICKET-007](./TICKET-007-openapi-k6-and-ci.md) | OpenAPI Docs, k6 Concurrency Load Test & GitHub Actions CI | Shared / QA | P1 | TICKET-004, TICKET-006 | DONE |
 | [TICKET-008](./TICKET-008-cloud-deploy-and-hardening.md) | Cloud Blueprint (Neon + Upstash + Render) & Security Hardening | Infra / Cloud | P1 | TICKET-007 | DONE |
-| [TICKET-009](./TICKET-009-web-scaffold-design-system-and-api-client.md) | Next.js 15 Scaffold, Design System Tokens & Typed API Client | `apps/web` | P0 | TICKET-007 | TODO |
+| [TICKET-009](./TICKET-009-web-scaffold-design-system-and-api-client.md) | Next.js 15 Scaffold, Design System Tokens & Typed API Client | `apps/web` | P0 | TICKET-007 | DONE |
 | [TICKET-010](./TICKET-010-web-auth-rbac-and-app-shell.md) | Authentication, RBAC Context, App Shell & Command Center (`/`) | `apps/web` | P0 | TICKET-009 | TODO |
 | [TICKET-011](./TICKET-011-web-inventory-warehouses-and-transfers.md) | Inventory Catalog, Redis Cache Inspector, Warehouses & Transfers | `apps/web` | P0 | TICKET-010 | TODO |
 | [TICKET-012](./TICKET-012-web-orders-idempotency-and-history.md) | Multi-Warehouse Order Checkout, Idempotency Replay & History (`/orders`) | `apps/web` | P0 | TICKET-011 | TODO |
