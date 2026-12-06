@@ -1,3 +1,4 @@
+import logging
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -6,6 +7,9 @@ from fastapi import APIRouter, Depends, Query, Request
 from analytics.auth import AuthenticatedUser, get_current_user, require_admin
 from analytics.envelope import APIError, success_response
 from analytics.services.alerts_service import list_alerts, resolve_alert
+from analytics.worker import drain_stream_once
+
+logger = logging.getLogger("analytics.alerts")
 
 router = APIRouter(prefix="/api/v1/alerts", tags=["Low-Stock Alerts"])
 
@@ -17,6 +21,11 @@ async def get_alerts(
     status: Literal["open", "resolved"] | None = Query(default=None),
     warehouse_id: UUID | None = Query(default=None),
 ) -> dict:
+    if not request.app.state.settings.stream_worker_enabled:
+        try:
+            await drain_stream_once(request.app.state.pool, request.app.state.redis)
+        except Exception as exc:
+            logger.warning("On-demand stream drain failed: %s", exc)
     alerts = await list_alerts(
         request.app.state.pool,
         status=status,

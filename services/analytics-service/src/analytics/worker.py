@@ -53,6 +53,33 @@ async def handle_stream_message(
     await redis_client.xack(STREAM_KEY, CONSUMER_GROUP, message_id)
 
 
+async def drain_stream_once(
+    pool: AsyncConnectionPool,
+    redis_client: aioredis.Redis,
+    count: int = 50,
+) -> int:
+    """Non-blocking single-pass stream drain for serverless runtimes."""
+    await ensure_consumer_group(redis_client)
+    consumer_name = f"serverless-{socket.gethostname()}"
+    processed = 0
+
+    for stream_cursor in ("0", ">"):
+        entries = await redis_client.xreadgroup(
+            groupname=CONSUMER_GROUP,
+            consumername=consumer_name,
+            streams={STREAM_KEY: stream_cursor},
+            count=count,
+        )
+        if not entries:
+            continue
+        for _stream_name, messages in entries:
+            for msg_id, fields in messages:
+                await handle_stream_message(pool, redis_client, msg_id, fields)
+                processed += 1
+
+    return processed
+
+
 async def run_stream_worker(
     pool: AsyncConnectionPool,
     redis_client: aioredis.Redis,
