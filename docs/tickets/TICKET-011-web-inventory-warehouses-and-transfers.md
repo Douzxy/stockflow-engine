@@ -4,7 +4,7 @@
 - **Service / Area:** Frontend (`apps/web/`)
 - **Priority:** P0 (Blocker)
 - **Dependencies:** TICKET-010
-- **Status:** TODO
+- **Status:** DONE
 
 ---
 
@@ -43,10 +43,10 @@ Build `/inventory` and `/warehouses` so operators can inspect multi-warehouse SK
 ---
 
 ## Acceptance Criteria
-- [ ] First catalog fetch shows `X-Cache: MISS`; immediate repeat fetch shows `X-Cache: HIT`; creating/updating a product or adjusting stock reverts next fetch to `MISS` then `HIT`.
-- [ ] Admin can adjust stock and execute a warehouse transfer and see updated quantities across both warehouses immediately.
-- [ ] `staff` role sees read-only inventory & warehouse views with zero admin mutation controls rendered.
-- [ ] Component tests cover transfer validation (`source !== destination`) and `INSUFFICIENT_STOCK` error rendering.
+- [x] First catalog fetch shows `X-Cache: MISS`; immediate repeat fetch shows `X-Cache: HIT`; creating/updating a product or adjusting stock reverts next fetch to `MISS` then `HIT`.
+- [x] Admin can adjust stock and execute a warehouse transfer and see updated quantities across both warehouses immediately.
+- [x] `staff` role sees read-only inventory & warehouse views with zero admin mutation controls rendered.
+- [x] Component tests cover transfer validation (`source !== destination`) and `INSUFFICIENT_STOCK` error rendering.
 
 ---
 
