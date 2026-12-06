@@ -76,5 +76,30 @@ jobs:
           ruff check .
           pytest -v
 
-      - name: Build both Docker images
+      - name: Build Docker images
         run: docker compose build
+
+  web-lint-test-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install, lint, typecheck, test and build web console
+        working-directory: apps/web
+        env:
+          NEXT_PUBLIC_ORDER_API_URL: http://localhost:8080
+          NEXT_PUBLIC_ANALYTICS_API_URL: http://localhost:8000
+        run: |
+          npm ci
+          npm run lint
+          npx tsc --noEmit
+          npm run test
+          npm run build

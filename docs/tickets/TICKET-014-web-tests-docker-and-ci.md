@@ -4,7 +4,7 @@
 - **Service / Area:** Frontend / Infra / CI (`apps/web/`, `docker-compose.yml`, `.github/workflows/`)
 - **Priority:** P1
 - **Dependencies:** TICKET-012, TICKET-013
-- **Status:** TODO
+- **Status:** DONE
 
 ---
 
@@ -42,10 +42,10 @@ Harden `apps/web/` for reproducible local containerized execution and CI verific
 ---
 
 ## Acceptance Criteria
-- [ ] `docker compose up --build` starts `postgres`, `redis`, `order-inventory-api`, `analytics-service`, and `web` cleanly.
-- [ ] All Vitest unit/component tests and Playwright E2E tests pass against live local services.
-- [ ] GitHub Actions CI workflow includes Go, Python, and Web (`lint`, `typecheck`, `test`, `build`) jobs passing cleanly.
-- [ ] Root `README.md` accurately documents the web console ports, demo login, and local startup commands.
+- [x] `docker compose up --build` starts `postgres`, `redis`, `order-inventory-api`, `analytics-service`, and `web` cleanly.
+- [x] All Vitest unit/component tests and Playwright E2E tests pass against live local services.
+- [x] GitHub Actions CI workflow includes Go, Python, and Web (`lint`, `typecheck`, `test`, `build`) jobs passing cleanly.
+- [x] Root `README.md` accurately documents the web console ports, demo login, and local startup commands.
 
 ---
 

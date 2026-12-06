@@ -10,11 +10,13 @@ Designed to run locally with a single `docker compose up --build` command while 
 
 ```mermaid
 flowchart LR
-    Client["Client / Swagger UI / k6"] -->|"REST JSON + JWT + Idempotency-Key"| GoAPI["Go Service: order-inventory-api (:8080)"]
+    WebUI["Next.js 15 Console (:3000)"] -->|"REST JSON + JWT + Idempotency-Key"| GoAPI["Go Service: order-inventory-api (:8080)"]
+    WebUI -->|"Forecast + Alerts + CSV/PDF"| PyWorker["Python Service: analytics-service (:8000)"]
+    Client["Swagger UI / k6"] -->|"REST JSON + JWT + Idempotency-Key"| GoAPI
     GoAPI -->|"ACID Tx + SELECT FOR UPDATE"| PG[("PostgreSQL 16 / Neon")]
     GoAPI -->|"Cache / Rate Limit / Idempotency"| Redis[("Redis 7 / Upstash TLS")]
     GoAPI -->|"XADD sf:events:stock"| Redis
-    Redis -->|"XREADGROUP analytics-workers"| PyWorker["Python Service: analytics-service (:8000)"]
+    Redis -->|"XREADGROUP analytics-workers"| PyWorker
     PyWorker -->|"Low-Stock Alerts + Analytics + PDF/CSV"| PG
 ```
 
@@ -37,6 +39,7 @@ flowchart LR
 
 | Layer | Technology | Responsibility |
 | :--- | :--- | :--- |
+| **Web Console (`apps/web`)** | Next.js 15, TypeScript, Tailwind CSS, TanStack Query & Table, RHF + Zod, Recharts, Vitest, Playwright | Precision operational dashboard (`/`, `/inventory`, `/warehouses`, `/orders`, `/analytics`, `/alerts`) with Redis `X-Cache` inspector, Idempotency replay, RBAC UI, and authenticated CSV/PDF exports |
 | **Transactional Core** | Go 1.24+, Chi v5, `pgx/v5`, `go-redis/v9`, `golang-jwt/v5`, `bcrypt`, `log/slog`, `testify` | JWT RBAC auth, multi-warehouse stock management, deadlock-free order checkout & transfers, Redis caching, rate limiting, idempotency |
 | **Analytics & Worker** | Python 3.12, FastAPI, Pydantic v2, `psycopg` v3 async, `redis-py` async, ReportLab, `pytest`, `httpx`, `ruff` | Redis Streams consumer, low-stock alert generator, demand forecasting (*days-of-stock* & reorder point), stock anomaly detection, CSV/PDF reports |
 | **Primary Database** | PostgreSQL 16 (Local Docker / Neon Serverless) | Normalized relational schema (`users`, `warehouses`, `products`, `warehouse_stocks`, `orders`, `order_items`, `stock_transfers`, `stock_mutations`, `low_stock_alerts`) |
@@ -70,6 +73,7 @@ make seed
 docker compose up -d --build
 ```
 
+- **Web Operational Console (Next.js):** `http://localhost:3000`
 - **Interactive Swagger UI (Go Order & Inventory API):** `http://localhost:8080/docs` (or custom `$ORDER_API_PORT/docs`)
 - **Interactive Swagger UI (Python FastAPI Analytics):** `http://localhost:8000/docs`
 - **Cloud Free-Tier Blueprint:** Deploy via [render.yaml](./render.yaml) with **Neon PostgreSQL** + **Upstash Redis** (see [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md)).
@@ -84,4 +88,5 @@ docker compose up -d --build
 - [Product Requirements (PRD)](./docs/PRD.md)
 - [System Architecture & Database ERD](./docs/ARCHITECTURE.md)
 - [API & Redis Streams Event Contract](./docs/API_CONTRACT.md)
+- [Frontend Architecture & Design System](./docs/FRONTEND_DESIGN.md)
 - [Local & Free-Tier Cloud Deployment Guide](./docs/DEPLOYMENT.md)

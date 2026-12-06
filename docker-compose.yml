@@ -85,6 +85,28 @@ services:
       timeout: 3s
       retries: 5
 
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_ORDER_API_URL: http://localhost:${ORDER_API_PORT:-8080}
+        NEXT_PUBLIC_ANALYTICS_API_URL: http://localhost:${ANALYTICS_API_PORT:-8000}
+    container_name: stockflow-web
+    restart: unless-stopped
+    depends_on:
+      order-inventory-api:
+        condition: service_healthy
+      analytics-service:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
 volumes:
   stockflow_pg_data:
   stockflow_redis_data:
