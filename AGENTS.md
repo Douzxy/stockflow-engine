@@ -12,9 +12,11 @@ Before implementing any task or ticket, read in exact sequence:
 2. Service-specific `AGENTS.md`:
    - `services/order-inventory-api/AGENTS.md` (for Go changes)
    - `services/analytics-service/AGENTS.md` (for Python FastAPI changes)
+   - `apps/web/AGENTS.md` (for Next.js TypeScript frontend changes)
 3. [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) — Schema, locking rules, Redis keyspace, and cloud topology
 4. [docs/API_CONTRACT.md](./docs/API_CONTRACT.md) — Canonical endpoints, envelopes, status codes, and Stream event JSON
-5. The active ticket under `docs/tickets/TICKET-*.md`
+5. [docs/FRONTEND_DESIGN.md](./docs/FRONTEND_DESIGN.md) — Frontend design system, route map, RBAC UI rules, and Zod data contracts
+6. The active ticket under `docs/tickets/TICKET-*.md`
 
 ---
 
@@ -37,7 +39,9 @@ stockflow-engine/
 ├── render.yaml                     # Cloud Blueprint for Render + Neon + Upstash
 ├── migrations/                     # Canonical SQL migrations (shared DB, owned by Go/Infra)
 ├── loadtests/                      # k6 concurrency & latency scripts
-├── docs/                           # PRD, ARCHITECTURE, API_CONTRACT, DEPLOYMENT, ADRs, Tickets
+├── docs/                           # PRD, ARCHITECTURE, API_CONTRACT, FRONTEND_DESIGN, DEPLOYMENT, ADRs, Tickets
+├── apps/
+│   └── web/                        # Next.js 15 TypeScript operational console (reads Go + Python APIs)
 └── services/
     ├── order-inventory-api/        # Go service: owns writes to core transactional tables
     └── analytics-service/          # Python FastAPI: owns reads + writes to low_stock_alerts
@@ -82,7 +86,9 @@ A ticket is NOT done until ALL of the following are verified by running commands
 3. Static analysis passes:
    - Go: `go vet ./...`
    - Python: `ruff check .`
-4. Automated tests pass against real PostgreSQL & Redis (no mocked-away concurrency checks):
-   - Go: `go test -race ./...`
-   - Python: `pytest -v`
+   - Web (`apps/web`): `npm run lint` & `npx tsc --noEmit`
+4. Automated tests pass:
+   - Go (against real PostgreSQL & Redis): `go test -race ./...`
+   - Python (against real PostgreSQL & Redis): `pytest -v`
+   - Web (`apps/web`): `npm run test` & `npm run build`
 5. Ticket status in `docs/tickets/README.md` and the ticket file is updated from `TODO` to `DONE`.
