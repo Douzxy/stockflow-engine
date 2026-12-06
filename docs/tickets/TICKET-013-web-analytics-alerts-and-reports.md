@@ -4,7 +4,7 @@
 - **Service / Area:** Frontend (`apps/web/`)
 - **Priority:** P1
 - **Dependencies:** TICKET-010
-- **Status:** TODO
+- **Status:** DONE
 
 ---
 
@@ -43,10 +43,10 @@ Expose the Python FastAPI `analytics-service` capabilities in the browser via tw
 ---
 
 ## Acceptance Criteria
-- [ ] Forecast table, Recharts chart, and anomaly table match live responses from `GET /api/v1/analytics/forecast` and `/anomalies`.
-- [ ] Triggering low stock via an order (`TICKET-012`) appears in `/alerts?status=open` and can be resolved by `admin`.
-- [ ] Clicking CSV and PDF export buttons downloads valid files using Bearer authentication without exposing JWT in query strings.
-- [ ] Component tests cover `days_until_stockout: null` rendering, RBAC on Resolve button, and authenticated blob download handling.
+- [x] Forecast table, Recharts chart, and anomaly table match live responses from `GET /api/v1/analytics/forecast` and `/anomalies`.
+- [x] Triggering low stock via an order (`TICKET-012`) appears in `/alerts?status=open` and can be resolved by `admin`.
+- [x] Clicking CSV and PDF export buttons downloads valid files using Bearer authentication without exposing JWT in query strings.
+- [x] Component tests cover `days_until_stockout: null` rendering, RBAC on Resolve button, and authenticated blob download handling.
 
 ---
 
