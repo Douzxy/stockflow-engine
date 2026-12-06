@@ -1,6 +1,6 @@
 # StockFlow Engine
 
-High-concurrency Multi-Warehouse Inventory, Order Checkout, and Demand Analytics backend system built as a polyglot microservices monorepo with **Go**, **Python FastAPI**, **PostgreSQL 16**, and **Redis 7**.
+High-concurrency Multi-Warehouse Inventory, Order Checkout, and Demand Analytics platform built as a polyglot microservices monorepo with **Next.js 15 (`shadcn/ui`)**, **Go**, **Python FastAPI**, **PostgreSQL 16**, and **Redis 7**.
 
 Designed to run locally with a single `docker compose up --build` command while remaining 100% cloud-ready for free-tier production hosting (**Neon PostgreSQL**, **Upstash Redis**, and **Render**).
 
@@ -22,7 +22,26 @@ flowchart LR
 
 ---
 
-## API & Report Previews
+## Application & API Previews
+
+### WMS Command Center (`/`)
+KPI overview, Recharts Stock vs. Reorder chart with hub filter pills, Warehouse Capacity, Recent Orders, Open Alerts, and Low-Stock Reorder Queue.
+![StockFlow WMS Command Center](./docs/screenshots/web-command-center.png)
+
+### Inventory Catalog & Live Redis `X-Cache` Inspector (`/inventory`)
+1-click category filter pills, sortable columns, live `X-Cache: HIT/MISS` inspection, and per-warehouse stock adjustment drawer.
+![StockFlow Inventory Catalog & Redis X-Cache Inspector](./docs/screenshots/web-inventory-cache.png)
+
+### Multi-Warehouse Order Checkout & Idempotency Replay (`/orders`)
+Searchable `cmdk` warehouse/SKU comboboxes, visible `Idempotency-Key` with live **Idempotent Replay Verified** proof, and order history.
+![StockFlow Multi-Warehouse Order Checkout & Idempotency Replay](./docs/screenshots/web-orders-idempotency.png)
+
+### Demand Forecast, Z-Score Anomalies & Exports (`/analytics`)
+Days-of-stock & reorder recommendations chart, `StockHealthBar` coverage matrix, z-score anomaly feed, and authenticated CSV/PDF exports.
+![StockFlow Demand Forecast, Z-Score Anomalies & Exports](./docs/screenshots/web-analytics-forecast.png)
+
+<details>
+<summary><strong>Backend API Docs & Automated PDF Report Previews</strong> (Go Swagger UI, FastAPI Swagger UI, ReportLab PDF)</summary>
 
 ### Go Order & Inventory API (`/docs`)
 ![StockFlow Go Order and Inventory Swagger UI](./docs/screenshots/swagger-go-api.png)
@@ -33,18 +52,20 @@ flowchart LR
 ### Automated Multi-Warehouse Stock Report (`stock-summary.pdf`)
 ![StockFlow Automated Multi-Warehouse Stock Report PDF](./docs/screenshots/sample-stock-report.png)
 
+</details>
+
 ---
 
 ## Tech Stack
 
 | Layer | Technology | Responsibility |
 | :--- | :--- | :--- |
-| **Web Console (`apps/web`)** | Next.js 15, TypeScript, Tailwind CSS, TanStack Query & Table, RHF + Zod, Recharts, Vitest, Playwright | Precision operational dashboard (`/`, `/inventory`, `/warehouses`, `/orders`, `/analytics`, `/alerts`) with Redis `X-Cache` inspector, Idempotency replay, RBAC UI, and authenticated CSV/PDF exports |
+| **Web Console (`apps/web`)** | Next.js 15, TypeScript (strict), Tailwind CSS v4, `shadcn/ui` (Radix UI + `cmdk`), TanStack Query v5 & Table v8, RHF + Zod, Recharts, Vitest, Playwright | Precision operational dashboard (`/`, `/inventory`, `/warehouses`, `/orders`, `/analytics`, `/alerts`) with Redis `X-Cache` inspector, Idempotency replay, RBAC UI, and authenticated CSV/PDF exports |
 | **Transactional Core** | Go 1.24+, Chi v5, `pgx/v5`, `go-redis/v9`, `golang-jwt/v5`, `bcrypt`, `log/slog`, `testify` | JWT RBAC auth, multi-warehouse stock management, deadlock-free order checkout & transfers, Redis caching, rate limiting, idempotency |
 | **Analytics & Worker** | Python 3.12, FastAPI, Pydantic v2, `psycopg` v3 async, `redis-py` async, ReportLab, `pytest`, `httpx`, `ruff` | Redis Streams consumer, low-stock alert generator, demand forecasting (*days-of-stock* & reorder point), stock anomaly detection, CSV/PDF reports |
 | **Primary Database** | PostgreSQL 16 (Local Docker / Neon Serverless) | Normalized relational schema (`users`, `warehouses`, `products`, `warehouse_stocks`, `orders`, `order_items`, `stock_transfers`, `stock_mutations`, `low_stock_alerts`) |
 | **Cache & Broker** | Redis 7 (Local Docker / Upstash TLS) | Catalog cache, fixed-window rate limiter, idempotency cache, Redis Streams (`sf:events:stock`) |
-| **Infra & QA** | Docker & Docker Compose, GitHub Actions CI, OpenAPI 3.0 / Swagger UI, `k6` (`grafana/k6`) | Single-command local stack, automated `go test -race` + `pytest` CI, load/concurrency verification |
+| **Infra & QA** | Docker & Docker Compose, GitHub Actions CI, OpenAPI 3.0 / Swagger UI, `k6` (`grafana/k6`), Vitest, Playwright E2E | Single-command local stack, automated `go test -race`, `pytest`, `Vitest`, `Playwright E2E` CI, load/concurrency verification |
 
 ---
 
@@ -60,6 +81,9 @@ Verified locally against PostgreSQL 16 + Redis 7 (`loadtests/checkout_concurrenc
 - **Redis Cached Catalog Read (`GET /api/v1/products/{id}`):** `p(95) = 620.25us` (`avg = 432.03us`)
 - **Go Concurrency & Deadlock Suite (`go test -race ./...`):** 50-goroutine checkout race & 20-goroutine opposing warehouse transfer deadlock tests pass with zero data races
 - **Python Analytics Suite (`pytest -v`):** 9/9 tests passing (idempotent alert upsert/auto-resolve, demand forecast, z-score anomaly detection, ReportLab PDF & CSV exports, TLS URI parsing)
+- **Frontend Unit & Component Suite (`npm run test`, Vitest):** `6/6` test files, `13/13` tests passing (Zod envelope & header parsing, `409`/`422`/`429` error handling, RBAC UI gating, transfer validation, `Idempotency-Key` replay/conflict, authenticated Blob export)
+- **End-to-End Browser Suite (`npx playwright test`):** `3/3` containerized Playwright E2E scenarios passing against live Next.js (`:3000`), Go (`:8081`), and Python (`:8000`) services (Admin/Staff RBAC & `X-Cache`, multi-warehouse checkout + Idempotency replay, Analytics chart & authenticated CSV/PDF exports)
+- **Frontend Static & Production Build Checks:** `eslint .` (`0` errors/warnings), `tsc --noEmit` (`strict: true`, `0` errors), and `next build` (`11/11` routes) passing cleanly
 
 ---
 
